@@ -392,32 +392,32 @@ html[data-theme="dark"] .if-overlay {
   box-shadow: none;
 }
 
-/* أيقونة نشاط تظهر على زر ابن فارس العائم حين تُطوى المحادثة
-   والرد ما زال قيد التفكير أو البث. */
+/* أيقونة نشاط تظهر على شعار شريط ابن فارس السفلي حين تُطوى
+   المحادثة والرد ما زال قيد التفكير أو البث. */
 .if-fab-activity {
   position: absolute;
-  top: -7px;
-  right: -7px;
+  top: -4px;
+  inset-inline-end: -4px;
   display: none;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 2px solid var(--if-fab-bg);
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--if-bar-surface, #ffffff);
   border-radius: 50%;
-  background: var(--if-fab-fg);
-  color: var(--if-fab-bg);
+  background: var(--if-bar-accent, #8a6e4b);
+  color: var(--if-bar-accent-fg, #ffffff);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
   pointer-events: none;
 }
 
-.if-fab.is-activity .if-fab-activity {
+.if-bar-mark.is-activity .if-fab-activity {
   display: grid;
   animation: if-fab-activity-pulse 1.4s ease-in-out infinite;
 }
 
 .if-fab-activity svg {
-  width: 13px;
-  height: 13px;
+  width: 11px;
+  height: 11px;
 }
 
 @keyframes if-fab-activity-pulse {
@@ -1970,7 +1970,7 @@ html[data-theme="dark"] .if-overlay {
     right: var(--if-side-width);
   }
 
-  body.if-side-open .if-fab {
+  body.if-side-open .if-bar {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -2373,7 +2373,7 @@ html[data-theme="dark"] .if-overlay {
     scroll-behavior: auto !important;
   }
 
-  .if-fab.is-activity .if-fab-activity {
+  .if-bar-mark.is-activity .if-fab-activity {
     animation: none;
   }
 }

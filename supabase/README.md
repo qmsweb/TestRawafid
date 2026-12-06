@@ -7,8 +7,8 @@
   محلية ولا كلمات مرور ولا طرق دخول أخرى.
 - بلا حفظ للمحادثات، وبلا عروض تقديمية أو دفاتر أو مهارات.
 - الواجهة بهوية ابن فارس الأصلية: Parchment / Ink / Sand.
-- الزر العائم في صفحات روافد يفتح المحادثة فوق الصفحة نفسها، ويعود إلى
-  `/ibn-faris/` عند تعذّر تحميل اللوحة.
+- شريط «اسأل ابن فارس» السفلي في صفحات روافد يفتح المحادثة فوق الصفحة
+  نفسها ويرسل السؤال مباشرة، ويعود إلى `/ibn-faris/` عند تعذّر تحميل اللوحة.
 
 بما أن روافد منشورة على GitHub Pages (موقع ثابت)، فإن مفتاح DeepSeek **لا يوضع في المتصفح**.
 المتصفح يتصل بدالة Supabase Edge Function، وهي التي تحتفظ بالمفتاح وتطبّق الحصص.
@@ -49,8 +49,8 @@ DeepSeek API
 | `assets/js/rawafid-auth.js` | جلسة Google عبر Supabase Auth: دخول، خروج، تجديد تلقائي، وحالة موحّدة للصفحة |
 | `assets/js/vendor/supabase.min.js` | مكتبة Supabase الرسمية (نسخة محلية، بلا CDN) |
 | `assets/js/ibn-faris-config.js` | رابط Supabase والمفتاح العام |
-| `_includes/ibn-faris-button.html` | الزر العائم + قالب اللوحة السفلية |
-| `_includes/header.html` | يستدعي الزر في صفحات روافد |
+| `_includes/ibn-faris-button.html` | شريط السؤال السفلي + قالب اللوحة السفلية |
+| `_includes/header.html` | يستدعي الشريط في صفحات روافد |
 | `sources.html` + `_layouts/page.html` | صفحة المصادر والترخيص على `/ibn-faris/sources/` |
 | `supabase/ibn-faris-guest-quota.sql` | جداول ودوال الحصص والسقوف المخصصة والقسائم |
 | `supabase/ibn-faris-admin.sql` | إعدادات السقف العام + تصفير استهلاك حساب (لوحة التحكم) |
@@ -601,7 +601,7 @@ delete from public.ibnfaris_visitor_limits;
 
 - ألوان ابن فارس: أعلى `assets/css/ibn-faris.css` (نسختا light وdark).
 - اللوحة السفلية: قسم «النافذة العائمة» في `assets/css/ibn-faris.css` (الانزلاق، الحجاب، الاستدارة).
-- زر صفحات روافد: `_includes/ibn-faris-button.html` (اللون، الموضع، النص).
+- شريط صفحات روافد: `_includes/ibn-faris-button.html` (اللون، الموضع، النص).
 - نصوص الاقتراحات والحالة الفارغة: `_includes/ibn-faris-app.html`.
 - الشريط العلوي وأزرار الإغلاق/الجديدة: `_includes/ibn-faris-app.html`.
 - أحداث الفتح والإغلاق: `assets/js/ibn-faris-widget.js`.
@@ -624,7 +624,7 @@ delete from public.ibnfaris_visitor_limits;
 
 ## ملاحظات
 
-- صفحات الاختبارات والمحرر لا تعرض الزر العائم (حماية للتقويم).
+- صفحات الاختبارات والمحرر لا تعرض شريط السؤال السفلي (حماية للتقويم).
 - ابن فارس متاح فقط بعد تسجيل الدخول بحساب Google؛ لا يوجد تسجيل محلي، ولا
   طرق دخول أخرى. البوابة نفسها تظهر داخل صفحة `/ibn-faris/` وداخل اللوحة العائمة.
   وترفض الدالة أيضاً أي جلسة لا تحمل هوية Google، حتى لو أُنشئ حساب آخر في

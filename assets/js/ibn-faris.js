@@ -1901,6 +1901,35 @@
     }
 
     // ----------------------------------------------------------
+    // سؤال جاهز (من شريط الصفحة)
+    // ----------------------------------------------------------
+    function ask(text) {
+      var value = String(text == null ? "" : text).trim();
+
+      if (!value) return false;
+      // نحترم حالة البث وتعطيل الحقل (نفاد الحصة أو تعطّل الخدمة).
+      if (state.streaming || els.input.disabled) return false;
+
+      els.input.value = value;
+      autoGrow();
+      saveDraft();
+      updateSendState();
+
+      // نفس مسار إرسال النموذج حتى تبقى كل الفحوص في مكان واحد.
+      if (els.form && typeof els.form.requestSubmit === "function") {
+        try {
+          els.form.requestSubmit();
+          return true;
+        } catch (error) {
+          // بعض المتصفحات القديمة لا تدعم requestSubmit.
+        }
+      }
+
+      send(els.input.value);
+      return true;
+    }
+
+    // ----------------------------------------------------------
     // محادثة جديدة
     // ----------------------------------------------------------
     function newChat() {
@@ -2018,6 +2047,7 @@
     var api = {
       root: root,
       focus: focus,
+      ask: ask,
       reset: newChat,
       refreshQuota: refreshQuota,
       isStreaming: function () {

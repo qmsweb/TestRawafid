@@ -90,7 +90,7 @@
   function markReturn() {
     // تُفتح اللوحة العائمة تلقائياً بعد العودة إن كان الدخول بدأ منها،
     // أما صفحة /ibn-faris/ فلا تحتاج العلامة.
-    if (!document.querySelector(".if-fab")) return;
+    if (!document.querySelector("[data-if-bar]")) return;
 
     try {
       window.sessionStorage.setItem(

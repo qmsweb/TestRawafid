@@ -3,9 +3,9 @@
    ============================================================
    • تفتح محادثة ابن فارس فوق أي صفحة من صفحات روافد دون مغادرتها.
    • تُحمّل التنسيقات والسكربتات مرّة واحدة، عند أول فتح (أو عند
-     المرور على الزر) حتى يبقى فتح اللوحة سريعاً وسلساً.
-   • تعمل كتحسين تدريجي: بدون JavaScript يبقى الزر رابطاً إلى
-     صفحة /ibn-faris/ كاملة.
+     المرور على شعار الشريط) حتى يبقى فتح اللوحة سريعاً وسلساً.
+   • تعمل كتحسين تدريجي: بدون JavaScript يبقى شعار الشريط رابطاً إلى
+     صفحة /ibn-faris/ كاملة، ويُرسل نموذج السؤال إليها مباشرة.
    ============================================================ */
 (function () {
   "use strict";
@@ -38,40 +38,40 @@
   };
 
   // ----------------------------------------------------------
-  // أيقونة نشاط الزر العائم
+  // أيقونة نشاط شعار الشريط السفلي
   // ----------------------------------------------------------
   var ACTIVITY_ICON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
   var streamingActivity = false;
 
-  function ensureActivityBadge(button) {
-    if (!button || button.querySelector(".if-fab-activity")) return;
+  function ensureActivityBadge(mark) {
+    if (!mark || mark.querySelector(".if-fab-activity")) return;
 
     var badge = document.createElement("span");
     badge.className = "if-fab-activity";
     badge.setAttribute("aria-hidden", "true");
     badge.innerHTML = ACTIVITY_ICON;
-    button.appendChild(badge);
+    mark.appendChild(badge);
   }
 
   function syncActivity() {
     var active = streamingActivity && !state.isOpen;
-    var buttons = document.querySelectorAll(".if-fab");
+    var marks = document.querySelectorAll("[data-if-bar-mark]");
 
-    for (var index = 0; index < buttons.length; index += 1) {
-      var button = buttons[index];
-      ensureActivityBadge(button);
-      button.classList.toggle("is-activity", active);
+    for (var index = 0; index < marks.length; index += 1) {
+      var mark = marks[index];
+      ensureActivityBadge(mark);
+      mark.classList.toggle("is-activity", active);
 
       if (active) {
-        button.setAttribute(
+        mark.setAttribute(
           "aria-label",
           "ابن فارس يكتب الآن. افتح المحادثة لعرض الرد."
         );
-        button.setAttribute("title", "ابن فارس يكتب الآن");
+        mark.setAttribute("title", "ابن فارس يكتب الآن");
       } else {
-        button.setAttribute("aria-label", "افتح محادثة ابن فارس");
-        button.setAttribute("title", "ابن فارس");
+        mark.setAttribute("aria-label", "افتح محادثة ابن فارس");
+        mark.setAttribute("title", "ابن فارس");
       }
     }
   }
@@ -496,6 +496,12 @@
 
     document.body.classList.toggle("if-side-open", side);
     document.body.classList.toggle("if-locked", !side);
+
+    // على الوضع الجانبي يختفي شريط الصفحة السفلي، فلا حاجة لحشوته.
+    if (document.querySelector("[data-if-bar]")) {
+      document.body.classList.toggle("if-bar-active", !side);
+    }
+
     setPageInert(!side);
 
     if (state.sheet) {
@@ -552,9 +558,14 @@
   }
 
   function open(trigger, options) {
-    if (state.isOpen || state.pending) return;
+    if (state.isOpen || state.pending) return Promise.resolve(false);
 
     var skipHistory = Boolean(options && options.skipHistory);
+    var query =
+      options && typeof options.query === "string"
+        ? options.query.trim()
+        : "";
+
     state.pending = true;
     state.lastFocus =
       trigger || (document.activeElement !== document.body
@@ -563,7 +574,7 @@
 
     var overlay = ensureOverlay();
 
-    ensureReady()
+    return ensureReady()
       .then(function () {
         var app = document.getElementById("if-app");
         if (!app) throw new Error("ibnfaris_app_missing");
@@ -586,6 +597,17 @@
         state.isOpen = true;
         state.pending = false;
         syncActivity();
+
+        // سؤال جاهز من شريط الصفحة: يُرسل مباشرة بعد تجهيز اللوحة.
+        var sent = true;
+        if (query && state.instance && typeof state.instance.ask === "function") {
+          try {
+            sent = state.instance.ask(query) !== false;
+          } catch (error) {
+            // لا نُفشل فتح اللوحة بسبب سؤال لم يُقبل.
+            sent = false;
+          }
+        }
 
         // نضيف حالة تاريخ حتى يغلق زر الرجوع في الجوال اللوحة بدل مغادرة الصفحة.
         if (!skipHistory && !state.historyPushed && window.history && history.pushState) {
@@ -611,6 +633,8 @@
             }
           }
         });
+
+        return sent;
       })
       .catch(function () {
         state.pending = false;
@@ -619,6 +643,7 @@
           overlay.setAttribute("aria-hidden", "true");
         }
         fallback(trigger);
+        return false;
       });
   }
 
@@ -633,6 +658,9 @@
     state.overlay.classList.remove("is-open");
     state.overlay.setAttribute("aria-hidden", "true");
     document.body.classList.remove("if-locked", "if-side-open");
+    if (document.querySelector("[data-if-bar]")) {
+      document.body.classList.add("if-bar-active");
+    }
     setPageInert(false);
     state.sideMode = null;
     syncActivity();
@@ -725,9 +753,9 @@
   }
 
   // العودة من تسجيل الدخول عبر Google: نفتح اللوحة تلقائياً لأن الجلسة
-  // بدأت من الزر العائم، فتظهر المحادثة مباشرة بعد التحقق.
+  // بدأت من شريط الصفحة، فتظهر المحادثة مباشرة بعد التحقق.
   function resumeAfterAuth() {
-    if (!document.querySelector(".if-fab")) return;
+    if (!document.querySelector("[data-if-bar]")) return;
 
     var marker = null;
     try {
