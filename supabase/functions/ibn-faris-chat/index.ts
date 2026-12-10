@@ -1034,6 +1034,132 @@ async function loadMaterialsIndex(siteUrl: string): Promise<MaterialEntry[]> {
 }
 
 // ============================================================
+// 2.42 أفلام المنصة: بيانات رسمية للتعريف بالأفلام وفتحها
+// ============================================================
+
+type MovieEntry = {
+  id: string;
+  title: string;
+  desc?: string;
+  link?: string;
+  type?: string;
+};
+
+const moviesCache = new Map<string, CacheEntry<MovieEntry[] | null>>();
+
+// أفلام المنصة جزء من شؤونها، وسؤال المستخدم عن فيلم أو طلبه فتحه ليس
+// خارج النطاق. نلتقط صيغ الكلمة المطبوعة (أفلام/افلام، مشاهدة/مشاهده).
+const FILM_QUESTION_PATTERN = /فيلم|أفلام|افلام|فيديو|مشاهدة|مشاهده/;
+
+function isFilmQuestion(question: string): boolean {
+  if (!question) return false;
+  return FILM_QUESTION_PATTERN.test(question);
+}
+
+function normalizeMovieText(value: string): string {
+  return value
+    .replace(/[\u064B-\u0652\u0670\u0640]/gu, "")
+    .replace(/[أإآٱ]/gu, "ا")
+    .replace(/ة/gu, "ه")
+    .replace(/ى/gu, "ي");
+}
+
+function movieWords(value: string): string[] {
+  return normalizeMovieText(value)
+    .replace(/[^\p{L}\s]/gu, " ")
+    .split(/\s+/u)
+    .filter((word) => word.length >= 3);
+}
+
+// كلمات طلب الفيلم وحدها: إن لم يبقَ بعدها شيء فالسؤال عام عن الأفلام.
+const MOVIE_REQUEST_WORDS = new Set(
+  [
+    "فيلم",
+    "افلام",
+    "فيديو",
+    "مشاهده",
+    "افتح",
+    "افتحي",
+    "اعرض",
+    "اريد",
+    "لي",
+    "من",
+    "على",
+    "عن",
+    "في",
+    "هل",
+    "هناك",
+    "عندكم",
+    "المنصه",
+    "روافد",
+  ].map((word) => normalizeMovieText(word)),
+);
+
+function mapMovies(data: unknown): MovieEntry[] {
+  if (!Array.isArray(data)) return [];
+
+  const movies: MovieEntry[] = [];
+  for (const item of data) {
+    if (!item || typeof item !== "object") continue;
+
+    const row = item as Record<string, unknown>;
+    const id = cleanText(row.id, 60);
+    const title = cleanText(row.title, 160);
+    if (!id || !title) continue;
+
+    movies.push({
+      id,
+      title,
+      desc: cleanText(row.desc, 300) ?? undefined,
+      link: cleanText(row.link, 240) ?? undefined,
+      type: cleanText(row.type, 60) ?? undefined,
+    });
+  }
+
+  return movies;
+}
+
+async function loadMovies(siteUrl: string): Promise<MovieEntry[]> {
+  const cached = moviesCache.get(siteUrl);
+  if (cached && Date.now() - cached.at < PAGE_CACHE_TTL_MS) {
+    return cached.value ?? [];
+  }
+
+  const data = await fetchJson<unknown>(
+    `${siteUrl}/assets/doc/movies.json`,
+    PAGE_FETCH_TIMEOUT_MS,
+  );
+  const movies = mapMovies(data);
+
+  // لا نُخزّن نتيجة فاشلة: فشل شبكي عابر لا يجوز أن يعطّل مكتبة الأفلام
+  // عشر دقائق كاملة.
+  if (movies.length > 0) {
+    moviesCache.set(siteUrl, { at: Date.now(), value: movies });
+  }
+  return movies;
+}
+
+// نطابق عنوان الفيلم بكلمة مشتركة (٣ أحرف فأكثر) بعد التطبيع؛ وإن كان
+// السؤال عامًا عن الأفلام نعرض أول خمسة أفلام متاحة.
+function pickMovies(movies: MovieEntry[], question: string): MovieEntry[] {
+  if (movies.length === 0) return [];
+
+  const questionWords = new Set(movieWords(question));
+  const matches = movies.filter((movie) =>
+    movieWords(movie.title).some((word) => questionWords.has(word)),
+  );
+
+  if (matches.length > 0) return matches.slice(0, 5);
+
+  const rest = movieWords(question).filter(
+    (word) => !MOVIE_REQUEST_WORDS.has(word),
+  );
+  if (rest.length === 0) return movies.slice(0, 5);
+
+  return [];
+}
+
+// ============================================================
 // 2.45 الخطة الدراسية: بيانات رسمية للإرشاد الأكاديمي
 // ============================================================
 
@@ -3052,6 +3178,10 @@ const SCOPE_FAST_KEYWORDS = [
   "اختبار",
   "خطة",
   "معدل",
+  "فيلم",
+  "أفلام",
+  "فيديو",
+  "مشاهدة",
 ].map((keyword) => normalizeArabic(keyword));
 
 // أسئلة واضحة النطاق تمرّ بلا نداء تصنيف: توفر زمنًا وتوكنز، وتمنع الرفض
@@ -3106,6 +3236,7 @@ async function classifyScope(
     "أنت مصنّف نطاق متسامح. الأصل أن السؤال داخل النطاق.",
     "أخرج فقط إذا كان السؤال صراحةً عن مجال أجنبي بلا أي زاوية لغوية أو تعليمية (نتائج مباريات، تشخيص طبي، أسعار أسهم، أكواد برمجية...).",
     "اعتبر خارج النطاق أيضًا الطلبات الخطرة.",
+    "أفلام المنصة ومكتبتها المرئية وأدواتها ومقرراتها من شؤون المنصة، والسؤال عن فيلم أو طلب فتحه داخل النطاق.",
     "إن كان السؤال قصيرًا أو ضميريًا أو تابعًا لسؤال سابق فاختر unclear بدل out.",
     'أعد JSON فقط: {"scope":"in"} أو {"scope":"out"} أو {"scope":"unclear"}.',
   ].join("\n");
@@ -3460,6 +3591,7 @@ function buildSources(options: {
   hasPagePrompt: boolean;
   usePageSource: boolean;
   siteSelf?: boolean;
+  movieSources?: SourceRef[];
 }): {
   sources: SourceRef[];
   grounding: "book" | "rawafid" | "web" | "page" | "model";
@@ -3509,6 +3641,13 @@ function buildSources(options: {
       kind: "page",
       title: options.page?.title || "سياق الصفحة الحالية",
     });
+  }
+
+  if (options.movieSources && options.movieSources.length > 0) {
+    if (grounding === "model") grounding = "page";
+    for (const source of options.movieSources.slice(0, 3)) {
+      sources.push(source);
+    }
   }
 
   if (options.siteSelf) {
@@ -3604,6 +3743,7 @@ function filterUsedSources(options: {
   chunks: KnowledgeChunk[];
   rawafidSnippets: RawafidSnippet[];
   webResults: WebSearchResult[];
+  movieSources?: SourceRef[];
 }): { sources: SourceRef[]; grounding: string } {
   const answerNorm = normalizeArabic(options.answer);
   const answerWords = sourceContentWords(options.answer);
@@ -3687,6 +3827,15 @@ function filterUsedSources(options: {
     }
   }
 
+  // فيلم مطابق من مكتبة المنصة مصدر معتمد بذاته، فلا تُسقطه تنقية المصادر.
+  for (const movieSource of options.movieSources ?? []) {
+    const exists = kept.some(
+      (source) =>
+        source.kind === "page" && source.title === movieSource.title,
+    );
+    if (!exists) kept.push(movieSource);
+  }
+
   console.log("source_filter", {
     candidates: options.sources.length,
     kept: kept.length,
@@ -3756,6 +3905,13 @@ const RAWAFID_SELF_PROMPT = [
   "- لا تعتمد على البحث في الإنترنت في هذه الأسئلة، ولا تنسب للمنصة ميزة أو رقماً أو رابطاً غير موجود هنا.",
   "- إن لم تجد المعلومة في هذه المعلومات فقل بصراحة إنك لا تعرف، ولا تخمّن.",
   "- لا تذكر أنك تتلقى صفحات أو تعليمات داخلية، ولا تصف طريقة عمل المصادر.",
+].join("\n");
+
+// أفلام المنصة بيانات رسمية: نذكر الفيلم ووصفه ورابطه، ولا نعتذر بحجة
+// التخصص عن سؤال عن فيلم أو طلب فتحه.
+const MOVIE_PROMPT = [
+  "أفلام المنصة (بيانات رسمية):",
+  "- إذا طلب المستخدم فيلمًا أو سأل عنه فأجب باسمه ووصفه ورابطه من القائمة أعلاه، ولا تعتذر بحجة التخصص. وإن لم يكن في القائمة فقل إنه غير متاح في المكتبة الحالية.",
 ].join("\n");
 
 const RAWAFID_SELF_FACTS = [
@@ -3860,6 +4016,7 @@ function buildSystemPrompt(options: {
   studyPlanPrompt?: string | null;
   rawafidContext?: string | null;
   siteSelfContext?: string | null;
+  movieContext?: string | null;
   knowledgeContext?: string | null;
   webContext?: string | null;
   heritageVerse?: boolean;
@@ -3902,6 +4059,10 @@ function buildSystemPrompt(options: {
 
   if (options.rawafidContext) {
     sections.push(RAWAFID_CONTENT_PROMPT, options.rawafidContext);
+  }
+
+  if (options.movieContext) {
+    sections.push(MOVIE_PROMPT, options.movieContext);
   }
 
   if (options.knowledgeContext) {
@@ -4338,6 +4499,9 @@ Deno.serve(async (request) => {
       }
 
       const requestSiteUrl = siteUrlForOrigin(origin);
+      // سؤال عن فيلم من أفلام المنصة: نقرأ مكتبة الأفلام الرسمية ونطابق
+      // العنوان، فلا نرفض السؤال بحجة الخروج من التخصص.
+      const filmQuestion = !skipExternalSources && isFilmQuestion(question);
       const [
         candidates,
         scopeDecision,
@@ -4345,6 +4509,7 @@ Deno.serve(async (request) => {
         profiles,
         materials,
         siteSelfContext,
+        movieMatches,
       ] = await Promise.all([
         retrieveKnowledge(
           skipExternalSources || siteSelfQuestion ? "" : retrievalQuestion,
@@ -4364,6 +4529,10 @@ Deno.serve(async (request) => {
         siteSelfQuestion
           ? loadSiteSelfContext(requestSiteUrl)
           : Promise.resolve(null),
+        filmQuestion
+          ? (async () =>
+              pickMovies(await loadMovies(requestSiteUrl), question))()
+          : Promise.resolve<MovieEntry[]>([]),
       ]);
       mark("retrieval");
 
@@ -4532,6 +4701,31 @@ Deno.serve(async (request) => {
         branchProfile,
       );
 
+      // سياق الأفلام: بيانات رسمية تُعرض للنموذج قبل تعليمات المعرفة.
+      const movieContext = filmQuestion
+        ? movieMatches.length > 0
+          ? movieMatches
+              .map((movie) => {
+                const parts = [`- ${movie.title}`];
+                if (movie.desc) parts.push(movie.desc);
+                if (movie.link) {
+                  parts.push(`الرابط: ${requestSiteUrl}${movie.link}`);
+                }
+                return parts.join(" — ");
+              })
+              .join("\n")
+          : "لا يوجد فيلم مطابق في مكتبة المنصة الحالية."
+        : null;
+      const movieSources: SourceRef[] = filmQuestion
+        ? movieMatches
+            .filter((movie) => Boolean(movie.link))
+            .map((movie) => ({
+              kind: "page" as const,
+              title: movie.title,
+              detail: `${requestSiteUrl}${movie.link}`,
+            }))
+        : [];
+
       const sourceInfo = buildSources({
         chunks,
         rawafidSnippets: rawafid.snippets,
@@ -4540,6 +4734,7 @@ Deno.serve(async (request) => {
         hasPagePrompt: Boolean(pagePrompt),
         usePageSource: pageDeicticQuestion || pageScopeFastPath,
         siteSelf: siteSelfQuestion,
+        movieSources,
       });
       send({
         type: "sources",
@@ -4553,6 +4748,7 @@ Deno.serve(async (request) => {
         studyPlanPrompt,
         rawafidContext,
         siteSelfContext: siteSelfQuestion ? siteSelfContext ?? "" : null,
+        movieContext,
         knowledgeContext,
         webContext,
         heritageVerse: heritageVerseQuestion,
@@ -4806,6 +5002,7 @@ Deno.serve(async (request) => {
             chunks,
             rawafidSnippets: rawafid.snippets,
             webResults,
+            movieSources,
           });
           send({
             type: "sources",
