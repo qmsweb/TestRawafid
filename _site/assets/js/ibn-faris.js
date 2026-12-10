@@ -24,7 +24,7 @@
   var AUTH = window.RawafidAuth || null;
   var DRAFT_KEY = "ibnfaris-rawafid-draft";
   var HISTORY_KEY = "ibnfaris-rawafid-history";
-  var HISTORY_VERSION = 2;
+  var HISTORY_VERSION = 3;
   var HISTORY_SAVE_DELAY = 800;
   // نحفظ المحادثة في sessionStorage (تنتهي بإغلاق التبويب) ونضع سقفًا
   // للحجم والمدة حتى لا تتحول إلى أرشيف دائم على جهاز المستخدم.
@@ -449,8 +449,45 @@
         item &&
         (item.role === "user" || item.role === "assistant") &&
         typeof item.content === "string" &&
-        item.content.trim().length > 0
+        (item.content.trim().length > 0 ||
+          sanitizeSavedTools(item.tools).length > 0)
       );
+    }
+
+    // بطاقات الأدوات تُحفظ كبيانات خالصة فقط: بلا دوال ولا عناصر DOM،
+    // وبحد أقصى ٣ أدوات، حتى تبقى قابلة للتسلسل والاستعادة بأمان.
+    function sanitizeSavedTools(value) {
+      if (!Array.isArray(value)) return [];
+
+      var tools = [];
+
+      for (var index = 0; index < value.length && tools.length < 3; index += 1) {
+        var item = value[index];
+
+        if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+        if (typeof item.tool !== "string" || !item.tool.trim()) continue;
+        if (item.tool.length > 40) continue;
+        if (
+          !item.data ||
+          typeof item.data !== "object" ||
+          Array.isArray(item.data)
+        ) {
+          continue;
+        }
+
+        var data = null;
+        try {
+          data = JSON.parse(JSON.stringify(item.data));
+        } catch (error) {
+          data = null;
+        }
+
+        if (!data || typeof data !== "object" || Array.isArray(data)) continue;
+
+        tools.push({ tool: item.tool, data: data });
+      }
+
+      return tools;
     }
 
     function savedSources(value) {
@@ -500,6 +537,7 @@
               content: message.content,
               sources: savedSources(message.sources),
               grounding: sourceText(message.grounding, 20),
+              tools: sanitizeSavedTools(message.tools),
             };
           });
       } catch (error) {
@@ -515,16 +553,25 @@
 
       try {
         var messages = state.messages
-          .filter(function (message) {
-            return cleanAnswer(message.content);
-          })
           .map(function (message) {
+            var tools = sanitizeSavedTools(
+              Array.isArray(message.toolActions) &&
+                message.toolActions.length > 0
+                ? message.toolActions
+                : parseToolActions(message.content)
+            );
+
             return {
               role: message.role,
               content: cleanAnswer(message.content),
               sources: savedSources(message.sources),
               grounding: sourceText(message.grounding, 20),
+              tools: tools,
             };
+          })
+          .filter(function (message) {
+            // رسالة بلا نص قد تكون بطاقة أداة فقط، فلا نضيّعها.
+            return Boolean(message.content) || message.tools.length > 0;
           });
 
         if (!messages.length) {
@@ -590,11 +637,19 @@
         var message = createMessage(item.role, item.content);
         message.sources = item.sources || [];
         message.grounding = item.grounding || "";
+        message.toolActions = item.tools || [];
         renderSources(message);
 
         if (item.role === "assistant") {
           message.el.classList.remove("is-streaming");
-          addCopyButton(message);
+
+          // الرسم مرة أخرى بعد تثبيت الأدوات المستعادة، ليعيد
+          // renderToolCards استخدام toolActions بدل نص مفقود.
+          if (cleanAnswer(item.content) || message.toolActions.length) {
+            renderMessage(message);
+          }
+
+          if (cleanAnswer(item.content)) addCopyButton(message);
         }
       });
 
@@ -856,6 +911,13 @@
     }
 
     function renderToolCards(message) {
+      var actions =
+        Array.isArray(message.toolActions) && message.toolActions.length
+          ? message.toolActions
+          : parseToolActions(message.content);
+
+      message.toolActions = actions;
+
       var host = message.toolsEl;
       if (!host) return;
 
@@ -863,7 +925,6 @@
 
       if (!window.IbnFarisTools || !window.IbnFarisTools.createCard) return;
 
-      var actions = parseToolActions(message.content);
       actions.forEach(function (action) {
         var card = window.IbnFarisTools.createCard(action);
         if (card) host.appendChild(card);
@@ -1041,6 +1102,12 @@
     function renderMessage(message) {
       var el = message.contentEl;
       if (!el) return;
+
+      // أثناء البث ما زال النص يتغيّر، فلا نعتمد على بطاقات محفوظة سابقًا
+      // كي لا تتجمد البطاقات الأولى وحدها. عند اكتمال الرد نُثبّتها.
+      if (state.streaming && message.role === "assistant") {
+        message.toolActions = null;
+      }
 
       var displayContent = cleanAnswer(message.content);
 
