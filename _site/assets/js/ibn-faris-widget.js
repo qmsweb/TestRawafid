@@ -3,9 +3,9 @@
    ============================================================
    • تفتح محادثة ابن فارس فوق أي صفحة من صفحات روافد دون مغادرتها.
    • تُحمّل التنسيقات والسكربتات مرّة واحدة، عند أول فتح (أو عند
-     المرور على الزر) حتى يبقى فتح اللوحة سريعاً وسلساً.
-   • تعمل كتحسين تدريجي: بدون JavaScript يبقى الزر رابطاً إلى
-     صفحة /ibn-faris/ كاملة.
+     المرور على شعار الشريط) حتى يبقى فتح اللوحة سريعاً وسلساً.
+   • تعمل كتحسين تدريجي: بدون JavaScript يبقى شعار الشريط رابطاً إلى
+     صفحة /ibn-faris/ كاملة، ويُرسل نموذج السؤال إليها مباشرة.
    ============================================================ */
 (function () {
   "use strict";
@@ -19,6 +19,8 @@
     marked: BASE + "assets/js/vendor/marked.min.js",
     purify: BASE + "assets/js/vendor/purify.min.js",
     config: BASE + "assets/js/ibn-faris-config.js",
+    supabase: BASE + "assets/js/vendor/supabase.min.js",
+    auth: BASE + "assets/js/rawafid-auth.js",
     engine: BASE + "assets/js/ibn-faris.js",
   };
 
@@ -36,40 +38,40 @@
   };
 
   // ----------------------------------------------------------
-  // أيقونة نشاط الزر العائم
+  // أيقونة نشاط شعار الشريط السفلي
   // ----------------------------------------------------------
   var ACTIVITY_ICON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
   var streamingActivity = false;
 
-  function ensureActivityBadge(button) {
-    if (!button || button.querySelector(".if-fab-activity")) return;
+  function ensureActivityBadge(mark) {
+    if (!mark || mark.querySelector(".if-fab-activity")) return;
 
     var badge = document.createElement("span");
     badge.className = "if-fab-activity";
     badge.setAttribute("aria-hidden", "true");
     badge.innerHTML = ACTIVITY_ICON;
-    button.appendChild(badge);
+    mark.appendChild(badge);
   }
 
   function syncActivity() {
     var active = streamingActivity && !state.isOpen;
-    var buttons = document.querySelectorAll(".if-fab");
+    var marks = document.querySelectorAll("[data-if-bar-mark]");
 
-    for (var index = 0; index < buttons.length; index += 1) {
-      var button = buttons[index];
-      ensureActivityBadge(button);
-      button.classList.toggle("is-activity", active);
+    for (var index = 0; index < marks.length; index += 1) {
+      var mark = marks[index];
+      ensureActivityBadge(mark);
+      mark.classList.toggle("is-activity", active);
 
       if (active) {
-        button.setAttribute(
+        mark.setAttribute(
           "aria-label",
           "ابن فارس يكتب الآن. افتح المحادثة لعرض الرد."
         );
-        button.setAttribute("title", "ابن فارس يكتب الآن");
+        mark.setAttribute("title", "ابن فارس يكتب الآن");
       } else {
-        button.setAttribute("aria-label", "افتح محادثة ابن فارس");
-        button.setAttribute("title", "ابن فارس");
+        mark.setAttribute("aria-label", "افتح محادثة ابن فارس");
+        mark.setAttribute("title", "ابن فارس");
       }
     }
   }
@@ -139,21 +141,31 @@
     if (state.ready) return state.ready;
 
     state.ready = loadCss()
+      // مكتبات Markdown تُحمَّل قبل المحرّك: المحرّك يرسم المحادثة المحفوظة
+      // فور تحميله، فإن تأخّرت المكتبات ظهر السجل كـ Markdown خام.
+      // فشلها غير قاتل؛ المحرك يعرض النص الخام عند غيابها.
+      .then(function () {
+        return Promise.all([
+          loadScript(ASSETS.marked).catch(function () {}),
+          loadScript(ASSETS.purify).catch(function () {}),
+        ]);
+      })
       .then(function () {
         return loadScript(ASSETS.config);
+      })
+      // مكتبة Supabase وسكربت الجلسة يحتاجان إلى الإعدادات أعلاه.
+      // فشلهما لا يمنع فتح اللوحة؛ البوابة تعرض رسالة واضحة.
+      .then(function () {
+        return loadScript(ASSETS.supabase).catch(function () {});
+      })
+      .then(function () {
+        return loadScript(ASSETS.auth).catch(function () {});
       })
       .then(function () {
         return loadScript(ASSETS.engine);
       })
       .then(function () {
         if (!window.IbnFarisChat) throw new Error("ibnfaris_engine_missing");
-
-        // ننتظر مكتبات Markdown حتى لا يظهر أول رد كنص خام ثم يتحول.
-        // فشلها غير قاتل؛ المحرك يعرض النص الخام عند غيابها.
-        return Promise.all([
-          loadScript(ASSETS.marked).catch(function () {}),
-          loadScript(ASSETS.purify).catch(function () {}),
-        ]);
       })
       .catch(function (error) {
         state.ready = null;
@@ -484,6 +496,12 @@
 
     document.body.classList.toggle("if-side-open", side);
     document.body.classList.toggle("if-locked", !side);
+
+    // على الوضع الجانبي يختفي شريط الصفحة السفلي، فلا حاجة لحشوته.
+    if (document.querySelector("[data-if-bar]")) {
+      document.body.classList.toggle("if-bar-active", !side);
+    }
+
     setPageInert(!side);
 
     if (state.sheet) {
@@ -539,8 +557,14 @@
     window.location.href = href || BASE + "ibn-faris/";
   }
 
-  function open(trigger) {
-    if (state.isOpen || state.pending) return;
+  function open(trigger, options) {
+    if (state.isOpen || state.pending) return Promise.resolve(false);
+
+    var skipHistory = Boolean(options && options.skipHistory);
+    var query =
+      options && typeof options.query === "string"
+        ? options.query.trim()
+        : "";
 
     state.pending = true;
     state.lastFocus =
@@ -550,7 +574,7 @@
 
     var overlay = ensureOverlay();
 
-    ensureReady()
+    return ensureReady()
       .then(function () {
         var app = document.getElementById("if-app");
         if (!app) throw new Error("ibnfaris_app_missing");
@@ -574,8 +598,19 @@
         state.pending = false;
         syncActivity();
 
+        // سؤال جاهز من شريط الصفحة: يُرسل مباشرة بعد تجهيز اللوحة.
+        var sent = true;
+        if (query && state.instance && typeof state.instance.ask === "function") {
+          try {
+            sent = state.instance.ask(query) !== false;
+          } catch (error) {
+            // لا نُفشل فتح اللوحة بسبب سؤال لم يُقبل.
+            sent = false;
+          }
+        }
+
         // نضيف حالة تاريخ حتى يغلق زر الرجوع في الجوال اللوحة بدل مغادرة الصفحة.
-        if (!state.historyPushed && window.history && history.pushState) {
+        if (!skipHistory && !state.historyPushed && window.history && history.pushState) {
           try {
             history.pushState({ ibnfaris: true }, "");
             state.historyPushed = true;
@@ -598,6 +633,8 @@
             }
           }
         });
+
+        return sent;
       })
       .catch(function () {
         state.pending = false;
@@ -606,12 +643,14 @@
           overlay.setAttribute("aria-hidden", "true");
         }
         fallback(trigger);
+        return false;
       });
   }
 
-  function close(fromPopstate) {
+  function close(fromPopstate, options) {
     if (!state.isOpen || !state.overlay) return;
 
+    var skipHistory = !!(options && options.skipHistory);
     var popHistory = state.historyPushed;
     state.historyPushed = false;
 
@@ -619,11 +658,14 @@
     state.overlay.classList.remove("is-open");
     state.overlay.setAttribute("aria-hidden", "true");
     document.body.classList.remove("if-locked", "if-side-open");
+    if (document.querySelector("[data-if-bar]")) {
+      document.body.classList.add("if-bar-active");
+    }
     setPageInert(false);
     state.sideMode = null;
     syncActivity();
 
-    if (!fromPopstate && popHistory) {
+    if (!fromPopstate && popHistory && !skipHistory) {
       try {
         window.history.back();
       } catch (error) {
@@ -708,5 +750,32 @@
     var pendingTrigger = window.__ibnFarisPendingOpen;
     window.__ibnFarisPendingOpen = null;
     open(pendingTrigger);
+  }
+
+  // العودة من تسجيل الدخول عبر Google: نفتح اللوحة تلقائياً لأن الجلسة
+  // بدأت من شريط الصفحة، فتظهر المحادثة مباشرة بعد التحقق.
+  function resumeAfterAuth() {
+    if (!document.querySelector("[data-if-bar]")) return;
+
+    var marker = null;
+    try {
+      var raw = window.sessionStorage.getItem("rawafid-auth-return");
+      marker = raw ? JSON.parse(raw) : null;
+    } catch (error) {
+      marker = null;
+    }
+
+    if (!marker) return;
+    if (Date.now() - Number(marker.at || 0) > 10 * 60 * 1000) return;
+
+    // لا نضيف حالة تاريخ هنا: Supabase سينظّف رابط ?code بعد تبادل الرمز،
+    // وإضافة حالة إضافية قد تعيد المستخدم إلى رابط المعاودة عند الرجوع.
+    open(null, { skipHistory: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", resumeAfterAuth);
+  } else {
+    resumeAfterAuth();
   }
 })();

@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'rawafid-static-v2';
+const STATIC_CACHE = 'rawafid-static-v3';
 
 // نُخزّن مسبقًا الملفات الصغيرة فقط. ملفات الخطوط الكبيرة تُخزَّن عند أول
 // استخدام فعلي عبر معالج fetch أدناه، حتى لا يدفع الزائر ~1.4MB في أول زيارة.

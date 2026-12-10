@@ -20,6 +20,8 @@
   var ENDPOINT = SUPABASE_URL
     ? SUPABASE_URL + "/functions/v1/" + FUNCTION_NAME
     : "";
+  // جلسة Google تُدار في rawafid-auth.js، ويُطلب رمز الدخول عند كل طلب.
+  var AUTH = window.RawafidAuth || null;
   var DRAFT_KEY = "ibnfaris-rawafid-draft";
   var HISTORY_KEY = "ibnfaris-rawafid-history";
   var HISTORY_VERSION = 2;
@@ -28,6 +30,40 @@
   // للحجم والمدة حتى لا تتحول إلى أرشيف دائم على جهاز المستخدم.
   var HISTORY_MAX_CHARS = 120_000;
   var HISTORY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+  function authToken() {
+    return AUTH && typeof AUTH.getAccessToken === "function"
+      ? AUTH.getAccessToken()
+      : null;
+  }
+
+  // ----------------------------------------------------------
+  // قياس المساحة المرئية فعلياً (يتغيّر مع لوحة المفاتيح على الجوال)
+  // نضبط متغيّرات CSS حتى يبقى شريط الإدخال فوق لوحة المفاتيح.
+  // ----------------------------------------------------------
+  function syncViewport() {
+    var viewport = window.visualViewport;
+    if (!viewport) return;
+
+    var root = document.documentElement;
+    var keyboard = Math.max(
+      0,
+      window.innerHeight - viewport.height - viewport.offsetTop
+    );
+
+    root.style.setProperty("--if-vv-h", Math.round(viewport.height) + "px");
+    root.style.setProperty("--if-kb", Math.round(keyboard) + "px");
+
+    var overlay = document.getElementById("if-overlay");
+    if (overlay) overlay.classList.toggle("is-keyboard", keyboard > 80);
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncViewport);
+    window.visualViewport.addEventListener("scroll", syncViewport);
+    window.addEventListener("orientationchange", syncViewport);
+    syncViewport();
+  }
 
   function mount(root, options) {
     if (!root) return null;
@@ -54,6 +90,14 @@
       quota: q("#if-quota"),
       quotaValue: q("#if-quota-value"),
       quotaCount: q("#if-quota-count"),
+      authButton: q("#if-auth-google"),
+      authButtonLabel: q("#if-auth-google-label"),
+      authStatus: q("#if-auth-status"),
+      authStatusText: q("#if-auth-status-text"),
+      jump: q("#if-jump"),
+      confirm: q("#if-confirm"),
+      confirmCancel: q("#if-confirm-cancel"),
+      confirmOk: q("#if-confirm-ok"),
     };
 
     if (!els.main || !els.form || !els.input || !els.messages) return null;
@@ -64,6 +108,9 @@
       controller: null,
       quota: null,
       quotaExhausted: false,
+      authResolved: false,
+      signedIn: false,
+      authUnsub: null,
       renderTimer: null,
       lastRenderAt: 0,
       saveTimer: null,
@@ -105,19 +152,130 @@
     }
 
     // ----------------------------------------------------------
+    // بوابة تسجيل الدخول
+    // ----------------------------------------------------------
+    function setAuthStatus(text, tone) {
+      if (!els.authStatus) return;
+      if (els.authStatusText) {
+        els.authStatusText.textContent = String(text || "");
+      }
+      els.authStatus.classList.toggle("is-error", tone === "error");
+    }
+
+    // أثناء التحقق التلقائي من الجلسة نعرض نقاط تحميل بدل نص الحالة؛
+    // النص يبقى محفوظاً لقارئ الشاشة فقط.
+    function setAuthLoading(loading) {
+      if (!els.authStatus) return;
+      els.authStatus.classList.toggle("is-loading", Boolean(loading));
+      els.authStatus.setAttribute("aria-busy", loading ? "true" : "false");
+    }
+
+    function setAuthBusy(busy) {
+      if (els.authButton) els.authButton.disabled = Boolean(busy);
+      if (els.authButtonLabel) {
+        els.authButtonLabel.textContent = busy
+          ? "جارٍ فتح صفحة جوجل…"
+          : "المتابعة باستخدام جوجل";
+      }
+    }
+
+    // تظهر البوابة إذا رفض الخادم الجلسة (401) أو انتهت صلاحيتها.
+    function showAuthGate(message) {
+      state.signedIn = false;
+      root.setAttribute("data-auth", "out");
+      setAuthBusy(false);
+      setAuthLoading(false);
+      setAuthStatus(message || "", "error");
+      quotaUnavailable();
+      updateSendState();
+    }
+
+    function applyAuth(snapshot) {
+      var wasSignedIn = state.signedIn;
+      var previousError = snapshot && snapshot.error;
+
+      state.authResolved = Boolean(snapshot && snapshot.resolved);
+      state.signedIn = Boolean(snapshot && snapshot.signedIn);
+
+      if (!state.authResolved) {
+        var unavailable = previousError === "unavailable";
+
+        root.setAttribute("data-auth", "checking");
+        if (els.authButton) els.authButton.disabled = true;
+        setAuthLoading(!unavailable);
+        setAuthStatus(
+          unavailable ? "تعذّر تجهيز تسجيل الدخول. أعد تحميل الصفحة." : "",
+          unavailable ? "error" : ""
+        );
+        return;
+      }
+
+      root.setAttribute("data-auth", state.signedIn ? "in" : "out");
+      setAuthLoading(false);
+      setAuthBusy(false);
+
+      if (state.signedIn) {
+        setAuthStatus("", "");
+        if (els.quota) els.quota.classList.add("is-loading");
+        refreshQuota();
+
+        if (!wasSignedIn && settings.focus) {
+          window.setTimeout(function () {
+            if (!els.input.value) focus();
+          }, 80);
+        }
+        return;
+      }
+
+      quotaUnavailable();
+
+      if (previousError === "cancelled") {
+        setAuthStatus("لم يكتمل تسجيل الدخول. حاول مرة أخرى.", "error");
+      } else if (previousError === "unavailable") {
+        setAuthStatus(
+          "تعذّر تجهيز تسجيل الدخول. أعد تحميل الصفحة.",
+          "error"
+        );
+      } else {
+        setAuthStatus("", "");
+      }
+
+      // عند تسجيل الخروج نمسح محادثة التبويب حتى لا تظهر لحساب آخر.
+      if (wasSignedIn) {
+        if (state.controller) state.controller.abort();
+        state.controller = null;
+        state.turn += 1;
+        setStreaming(false);
+        newChat();
+      }
+    }
+
+    // ----------------------------------------------------------
     // الحصة اليومية
     // ----------------------------------------------------------
     function applyQuotaState() {
       var exhausted = Boolean(state.quotaExhausted);
 
       els.input.disabled = exhausted;
-      if (els.send) els.send.disabled = exhausted;
+      updateSendState();
 
       if (els.quota) {
         els.quota.title = exhausted
-          ? "انتهت الحصة اليومية؛ تتجدد غدًا بتوقيت مسقط"
+          ? "انتهت الحصة اليومية؛ تتجدد غدًا بتوقيت مسقط. يمكنك رفع الحد بقسيمة من الإعدادات."
           : "";
       }
+    }
+
+    // زر الإرسال يبقى معطّلاً ما دام الحقل فارغاً، أو أثناء البث،
+    // أو عند نفاد الحصة، حتى لا يبدو قابلاً للنقر بلا نتيجة.
+    function updateSendState() {
+      if (!els.send) return;
+      var empty = !String(els.input.value || "").trim();
+      els.send.disabled =
+        empty ||
+        !state.signedIn ||
+        Boolean(state.quotaExhausted) ||
+        Boolean(state.streaming);
     }
 
     function setQuota(quota) {
@@ -125,12 +283,15 @@
 
       var remaining = Number(quota.remaining);
       var limit = Number(quota.limit);
-      if (!isFinite(remaining) || !isFinite(limit) || limit <= 0) return;
+      if (!isFinite(remaining) || !isFinite(limit)) return;
 
       state.quota = quota;
       state.quotaExhausted = remaining <= 0;
 
-      var ratio = Math.max(0, Math.min(1, remaining / limit));
+      // تُشارَك الحصة مع سكربت الإعدادات ليظهر «مشترك» بلا طلب إضافي.
+      window.IBNAFARIS_QUOTA = quota;
+
+      var ratio = limit > 0 ? Math.max(0, Math.min(1, remaining / limit)) : 0;
 
       if (els.quotaValue) {
         els.quotaValue.style.strokeDashoffset = String(100 - ratio * 100);
@@ -147,7 +308,7 @@
           "aria-label",
           remaining > 0
             ? "الحصة اليومية المتبقية: " + remaining + " من " + limit
-            : "انتهت الحصة اليومية. تتجدد غدًا بتوقيت مسقط."
+            : "انتهت الحصة اليومية. تتجدد غدًا بتوقيت مسقط. استخدم قسيمة من الإعدادات لرفع الحد."
         );
       }
 
@@ -173,16 +334,27 @@
     function refreshQuota() {
       if (!ENDPOINT || !ANON_KEY) return;
 
+      var token = authToken();
+      if (!token) {
+        quotaUnavailable();
+        return;
+      }
+
       fetch(ENDPOINT, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          // مفتاح النشر يُرسل في apikey فقط؛ ليس JWT فلا يصح في Authorization.
+          // مفتاح النشر يُرسل في apikey فقط؛ رمز جلسة المستخدم في Authorization.
           apikey: ANON_KEY,
+          Authorization: "Bearer " + token,
         },
         body: JSON.stringify({ action: "quota" }),
       })
         .then(function (response) {
+          if (response.status === 401) {
+            showAuthGate("انتهت جلسة الدخول. سجّل الدخول من جديد.");
+            return null;
+          }
           return response.ok ? response.json() : null;
         })
         .then(function (data) {
@@ -203,10 +375,27 @@
       );
     }
 
+    // زر «العودة إلى آخر الرد» يظهر حين يبتعد القارئ عن نهاية المحادثة.
+    function syncJump() {
+      if (!els.jump) return;
+      var away =
+        els.main.scrollHeight - els.main.scrollTop - els.main.clientHeight > 160;
+      els.jump.classList.toggle("is-visible", away);
+      els.jump.tabIndex = away ? 0 : -1;
+    }
+
+    if (els.jump) {
+      els.jump.addEventListener("click", function () {
+        scrollToBottom(true);
+        syncJump();
+      });
+    }
+
     els.main.addEventListener(
       "scroll",
       function () {
         state.stick = nearBottom();
+        syncJump();
       },
       { passive: true }
     );
@@ -216,6 +405,7 @@
       if (state.stick) {
         els.main.scrollTop = els.main.scrollHeight;
       }
+      syncJump();
     }
 
     function autoGrow() {
@@ -430,6 +620,7 @@
     els.input.addEventListener("input", function () {
       autoGrow();
       saveDraft();
+      updateSendState();
     });
 
     els.input.addEventListener("keydown", function (event) {
@@ -466,15 +657,101 @@
       });
     }
 
+    // ----------------------------------------------------------
+    // تأكيد المحادثة الجديدة (بديل window.confirm)
+    // ----------------------------------------------------------
+    var confirmOpen = false;
+
+    function openConfirm() {
+      if (!els.confirm) return;
+
+      confirmOpen = true;
+      els.confirm.hidden = false;
+
+      if (els.jump) els.jump.classList.remove("is-visible");
+
+      window.requestAnimationFrame(function () {
+        if (els.confirmCancel) {
+          try {
+            els.confirmCancel.focus({ preventScroll: true });
+          } catch (error) {
+            els.confirmCancel.focus();
+          }
+        }
+      });
+    }
+
+    function closeConfirm(restoreFocus) {
+      if (!els.confirm || !confirmOpen) return;
+
+      confirmOpen = false;
+      els.confirm.hidden = true;
+      syncJump();
+
+      if (restoreFocus && els.newChat) {
+        try {
+          els.newChat.focus({ preventScroll: true });
+        } catch (error) {
+          els.newChat.focus();
+        }
+      }
+    }
+
+    if (els.confirmCancel) {
+      els.confirmCancel.addEventListener("click", function () {
+        closeConfirm(true);
+      });
+    }
+
+    if (els.confirmOk) {
+      els.confirmOk.addEventListener("click", function () {
+        closeConfirm(false);
+        newChat();
+      });
+    }
+
+    // Escape يغلق التأكيد وحده ولا يغلق اللوحة العائمة.
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (!confirmOpen) return;
+        if (event.key !== "Escape" && event.key !== "Esc") return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        closeConfirm(true);
+      },
+      true
+    );
+
+    root.addEventListener("click", function (event) {
+      if (!confirmOpen) return;
+
+      var target = elementFromTarget(event.target);
+      if (target && target.closest && target.closest("#if-new")) return;
+      if (target && target.closest && target.closest(".if-confirm")) return;
+
+      closeConfirm(false);
+    });
+
+    function elementFromTarget(target) {
+      if (!target) return null;
+      if (target.nodeType === 1) return target;
+      return target.parentElement || null;
+    }
+
     if (els.newChat) {
       els.newChat.addEventListener("click", function () {
         if (state.streaming) return;
-        if (
-          state.messages.length > 0 &&
-          !window.confirm("سيتم حذف المحادثة الحالية. هل تريد المتابعة؟")
-        ) {
+
+        if (state.messages.length > 0) {
+          if (els.confirm) openConfirm();
+          else if (window.confirm("سيتم حذف المحادثة الحالية. هل تريد المتابعة؟")) {
+            newChat();
+          }
           return;
         }
+
         newChat();
       });
     }
@@ -483,6 +760,7 @@
       state.streaming = value;
       if (els.stop) els.stop.hidden = !value;
       if (els.send) els.send.hidden = value;
+      updateSendState();
       els.messages.setAttribute("aria-busy", value ? "true" : "false");
 
       if (els.newChat) {
@@ -1272,7 +1550,58 @@
       if (index !== -1) state.messages.splice(index, 1);
     }
 
-    function finishTurn(message, errorText) {
+    function lastUserQuestion() {
+      for (var index = state.messages.length - 1; index >= 0; index -= 1) {
+        if (state.messages[index].role === "user") {
+          return state.messages[index].content;
+        }
+      }
+      return "";
+    }
+
+    function wantsGpaCalculation(value) {
+      var text = String(value || "");
+      return (
+        /(?:معدل|المعدل|احسب|حساب|حاسبه|الحاسبه|درجات|تقدير|مواد|ماده)/.test(
+          text
+        ) || /(?:^|\s)[A-F][+-]?(?=\s|$)/i.test(text)
+      );
+    }
+
+    // بعد انتهاء رد فيه بيانات حاسبة المعدل: نفتح الحاسبة ونطبّق البيانات
+    // تلقائياً إذا كان طلب المستخدم صريحاً في حساب المعدل. بقية الأدوات تبقى
+    // بضغطة يدوية حفاظاً على بيانات المستخدم.
+    function autoOpenGpa(message) {
+      if (
+        !window.IbnFarisTools ||
+        typeof window.IbnFarisTools.open !== "function"
+      ) {
+        return;
+      }
+
+      var actions = parseToolActions(message.content);
+      var gpa = null;
+
+      for (var index = 0; index < actions.length; index += 1) {
+        if (actions[index] && actions[index].tool === "gpa") {
+          gpa = actions[index];
+          break;
+        }
+      }
+
+      if (!gpa || !wantsGpaCalculation(lastUserQuestion())) return;
+
+      window.setTimeout(function () {
+        if (state.streaming) return;
+        try {
+          window.IbnFarisTools.open(gpa, { auto: true });
+        } catch (error) {
+          // يبقى زر البطاقة اليدوي متاحاً إن تعذّر الفتح التلقائي.
+        }
+      }, 700);
+    }
+
+    function finishTurn(message, errorText, options) {
       if (!message || message.turn !== state.turn) return;
 
       cancelScheduledRender();
@@ -1318,9 +1647,12 @@
         );
       }
 
-      // لا نطبّق أوامر الأدوات تلقائياً بعد الرد: قد تستبدل بيانات المستخدم
-      // في الحاسبة أو التوثيق أو العجلة. تبقى البطاقة ظاهرة، والتطبيق بضغطة
-      // صريحة من المستخدم فقط (مع تأكيد للأدوات التي تستبدل الحالة).
+      // الأدوات الأخرى لا تُطبّق تلقائياً: قد تستبدل بيانات المستخدم في
+      // الحاسبة أو التوثيق أو العجلة. حاسبة المعدل وحدها تُفتح وتُطبّق تلقائياً
+      // بعد طلب حساب صريح، لأنها وجهة الطلب المقصودة.
+      if (!errorText && !(options && options.noAuto)) {
+        autoOpenGpa(message);
+      }
     }
 
     // ----------------------------------------------------------
@@ -1349,8 +1681,16 @@
       var text = String(raw || "").trim();
       if (!text || state.streaming || !ENDPOINT || !ANON_KEY) return;
 
+      var token = authToken();
+      if (!token) {
+        showAuthGate("سجّل الدخول بحساب جوجل للمتابعة.");
+        return;
+      }
+
       if (state.quotaExhausted) {
-        showAlert("انتهت حصتك اليومية. تتجدد غدًا بتوقيت مسقط.");
+        showAlert(
+          "انتهت حصتك اليومية. تتجدد غدًا بتوقيت مسقط، أو ارفع حدّك بقسيمة من الإعدادات."
+        );
         return;
       }
 
@@ -1369,6 +1709,7 @@
       els.input.value = "";
       autoGrow();
       saveDraft();
+      updateSendState();
 
       setStreaming(true);
       state.stick = true;
@@ -1408,6 +1749,7 @@
         headers: {
           "Content-Type": "application/json",
           apikey: ANON_KEY,
+          Authorization: "Bearer " + token,
         },
         body: JSON.stringify(payload),
         signal: controller.signal,
@@ -1420,6 +1762,11 @@
                 return null;
               })
               .then(function (data) {
+                if (response.status === 401) {
+                  showAuthGate(
+                    "انتهت جلسة الدخول. سجّل الدخول من جديد للمتابعة."
+                  );
+                }
                 if (data && data.quota) setQuota(data.quota);
                 var message =
                   data && typeof data.error === "string"
@@ -1437,7 +1784,7 @@
         })
         .catch(function (error) {
           if (controller.signal.aborted) {
-            finishTurn(assistant, null);
+            finishTurn(assistant, null, { noAuto: true });
             return;
           }
 
@@ -1554,6 +1901,35 @@
     }
 
     // ----------------------------------------------------------
+    // سؤال جاهز (من شريط الصفحة)
+    // ----------------------------------------------------------
+    function ask(text) {
+      var value = String(text == null ? "" : text).trim();
+
+      if (!value) return false;
+      // نحترم حالة البث وتعطيل الحقل (نفاد الحصة أو تعطّل الخدمة).
+      if (state.streaming || els.input.disabled) return false;
+
+      els.input.value = value;
+      autoGrow();
+      saveDraft();
+      updateSendState();
+
+      // نفس مسار إرسال النموذج حتى تبقى كل الفحوص في مكان واحد.
+      if (els.form && typeof els.form.requestSubmit === "function") {
+        try {
+          els.form.requestSubmit();
+          return true;
+        } catch (error) {
+          // بعض المتصفحات القديمة لا تدعم requestSubmit.
+        }
+      }
+
+      send(els.input.value);
+      return true;
+    }
+
+    // ----------------------------------------------------------
     // محادثة جديدة
     // ----------------------------------------------------------
     function newChat() {
@@ -1576,7 +1952,9 @@
       els.input.value = "";
       autoGrow();
       saveDraft();
+      updateSendState();
       els.main.scrollTop = 0;
+      syncJump();
       announce("محادثة جديدة.");
       return true;
     }
@@ -1606,16 +1984,48 @@
       restoreHistory();
       autoGrow();
       setStreaming(false);
+      updateSendState();
+      syncJump();
 
       if (!ENDPOINT || !ANON_KEY) {
         showAlert("خدمة ابن فارس غير متاحة حاليًا. حاول لاحقًا.");
+        setAuthLoading(false);
+        setAuthStatus("خدمة ابن فارس غير متاحة حاليًا.", "error");
         els.input.disabled = true;
         if (els.send) els.send.disabled = true;
         return;
       }
 
+      root.setAttribute("data-auth", "checking");
       if (els.quota) els.quota.classList.add("is-loading");
-      refreshQuota();
+
+      if (els.authButton) {
+        els.authButton.addEventListener("click", function () {
+          if (!AUTH || typeof AUTH.signInWithGoogle !== "function") {
+            setAuthStatus(
+              "تعذّر تجهيز تسجيل الدخول. أعد تحميل الصفحة.",
+              "error"
+            );
+            return;
+          }
+
+          setAuthBusy(true);
+          setAuthLoading(false);
+          setAuthStatus("جارٍ فتح صفحة جوجل…", "");
+          AUTH.signInWithGoogle().catch(function () {
+            setAuthBusy(false);
+            setAuthStatus("تعذّر بدء تسجيل الدخول. حاول مرة أخرى.", "error");
+          });
+        });
+      }
+
+      // onChange يستدعي applyAuth فوراً بالحالة الحالية ثم عند كل تغيّر.
+      if (AUTH && typeof AUTH.onChange === "function") {
+        state.authUnsub = AUTH.onChange(applyAuth);
+      } else {
+        applyAuth({ resolved: true, signedIn: false, error: "unavailable" });
+      }
+
       window.setInterval(refreshQuota, 5 * 60 * 1000);
 
       if (
@@ -1624,17 +2034,22 @@
         window.matchMedia("(pointer: fine)").matches
       ) {
         window.setTimeout(function () {
-          if (!els.input.value) focus();
+          if (state.signedIn && !els.input.value) focus();
         }, 60);
       }
     }
 
     initialize();
 
+    // ترفع نافذة القسائم السقف اليومي، فتُحدَّث الحصة فوراً بعد الاستبدال.
+    window.addEventListener("ibn-faris:quota-refresh", refreshQuota);
+
     var api = {
       root: root,
       focus: focus,
+      ask: ask,
       reset: newChat,
+      refreshQuota: refreshQuota,
       isStreaming: function () {
         return state.streaming;
       },
@@ -1649,8 +2064,10 @@
 
   function autoMount() {
     var root = document.getElementById("if-app");
-    if (!root) return;
-    mount(root, { focus: !root.closest(".if-overlay") });
+    // نسخة اللوحة العائمة تُركَّب من السكربت بعد جهوزية كل الموارد،
+    // فلا نركّبها هنا حتى لا تُرسم قبل تحميل مكتبات Markdown.
+    if (!root || root.closest(".if-overlay")) return;
+    mount(root, { focus: true });
   }
 
   if (document.readyState === "loading") {

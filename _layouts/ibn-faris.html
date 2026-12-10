@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>{{ page.title | default: "ابن فارس" }}</title>
 
   <link rel="stylesheet" href="{{ '/fonts/fonts.css' | relative_url }}" />
@@ -49,29 +49,13 @@
   <script src="{{ '/assets/js/vendor/purify.min.js' | relative_url }}"></script>
   <script src="{{ '/assets/js/ibn-faris-context.js' | relative_url }}"></script>
   <script src="{{ '/assets/js/ibn-faris-config.js' | relative_url }}"></script>
+  <script src="{{ '/assets/js/vendor/supabase.min.js' | relative_url }}"></script>
+  <script src="{{ '/assets/js/rawafid-auth.js' | relative_url }}"></script>
   <script
     src="{{ '/assets/js/ibn-faris-tools.js' | relative_url }}"
     data-base="{{ '/' | relative_url }}"
   ></script>
   <script src="{{ '/assets/js/ibn-faris.js' | relative_url }}"></script>
-  <script>
-    // إذا وصل المستخدم من الزر العائم، يعيده زر الإغلاق إلى الصفحة السابقة
-    // بدل الصفحة الرئيسية. نرفض المسارات الخارجية (//example.com).
-    (function () {
-      var params = new URLSearchParams(window.location.search);
-      var from = params.get("from") || "";
-      if (
-        !from ||
-        from.charAt(0) !== "/" ||
-        from.charAt(1) === "/" ||
-        from.indexOf("\\") !== -1
-      ) {
-        return;
-      }
-
-      var close = document.getElementById("if-close");
-      if (close) close.setAttribute("href", from);
-    })();
-  </script>
+  <script src="{{ '/assets/js/ibn-faris-settings.js' | relative_url }}"></script>
 </body>
 </html>

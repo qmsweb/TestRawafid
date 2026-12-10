@@ -4,7 +4,7 @@
   على بقية الصفحات (mode="sheet") حتى يبقى التصميم واحداً في كل مكان.
 {%- endcomment -%}
 {%- assign if_mode = include.mode | default: "sheet" -%}
-<div class="if-app" id="if-app">
+<div class="if-app" id="if-app" data-auth="checking">
   <span
     class="if-sheet-handle"
     {%- if if_mode == "sheet" %}
@@ -44,23 +44,50 @@
         </svg>
       </button>
 
-      {%- if if_mode == "page" -%}
-      <a class="if-circle" id="if-close" href="{{ '/' | relative_url }}" aria-label="إغلاق ابن فارس والعودة إلى روافد" title="إغلاق">
+      <button class="if-circle if-settings" type="button" data-ifs-open aria-controls="ifs-view" aria-expanded="false" aria-label="الإعدادات" title="الإعدادات">
         <svg class="if-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 6 6 18"></path>
-          <path d="m6 6 12 12"></path>
-        </svg>
-      </a>
-      {%- else -%}
-      <button class="if-circle" type="button" data-if-close aria-label="إغلاق نافذة ابن فارس" title="إغلاق">
-        <svg class="if-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 6 6 18"></path>
-          <path d="m6 6 12 12"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </button>
-      {%- endif -%}
     </div>
   </header>
+
+  {%- comment -%}
+    بوابة الدخول: ابن فارس متاح لحاملي حساب روافد فقط.
+    تُخفى تلقائياً بعد التحقق من جلسة Google، وتُظهر المحادثة بدلاً منها.
+  {%- endcomment -%}
+  <section class="if-auth" id="if-auth" aria-labelledby="if-auth-title">
+    <div class="if-auth-card">
+      <span class="if-auth-mark" aria-hidden="true">
+        <img src="{{ '/images/ibnfaris-icon.png' | relative_url }}" alt="" width="44" height="44" />
+      </span>
+      <h2 class="if-auth-title" id="if-auth-title">سجّل الدخول للمتابعة</h2>
+      <p class="if-auth-lead">
+        خدمة ابن فارس متاحة لأعضاء روافد المسجّلين. تابع بحساب جوجل لتتمكن من السؤال.
+      </p>
+
+      <button class="if-auth-google" id="if-auth-google" type="button">
+        <span class="if-auth-google-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path style="fill:var(--if-google-blue)" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.6h7.1c4.2-3.8 6.6-9.5 6.6-16.3z"></path>
+            <path style="fill:var(--if-google-green)" d="M24 46c6 0 11-2 14.6-5.3l-7.1-5.6c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.4-9.2H4.3v5.8C7.9 41 15.4 46 24 46z"></path>
+            <path style="fill:var(--if-google-yellow)" d="M11.6 27.9c-.4-1.3-.7-2.6-.7-3.9s.2-2.7.7-3.9v-5.8H4.3C2.8 17.4 2 20.6 2 24s.8 6.6 2.3 9.7l7.3-5.8z"></path>
+            <path style="fill:var(--if-google-red)" d="M24 10.7c3.3 0 6.2 1.1 8.5 3.3l6.3-6.3C35 4.1 30 2 24 2 15.4 2 7.9 7 4.3 14.3l7.3 5.8c1.7-5.4 6.6-9.4 12.4-9.4z"></path>
+          </svg>
+        </span>
+        <span class="if-auth-google-label" id="if-auth-google-label">المتابعة باستخدام جوجل</span>
+      </button>
+
+      <p class="if-auth-status is-loading" id="if-auth-status" role="status" aria-live="polite" aria-busy="true">
+        <span class="if-typing if-auth-typing" id="if-auth-typing" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span class="if-auth-status-text" id="if-auth-status-text"></span>
+        <span class="if-sr-only if-auth-status-hint">جارٍ التحقق من تسجيل الدخول…</span>
+      </p>
+    </div>
+  </section>
 
   <main class="if-main" id="if-main" tabindex="-1">
     <div class="if-thread" id="if-thread">
@@ -70,22 +97,19 @@
         </span>
         <h2 class="if-empty-title" id="if-empty-title">ابدأ بالسؤال</h2>
         <div class="if-suggestions" id="if-suggestions">
-          <button class="if-suggestion" type="button" data-if-suggest="أعرب: «جاء الطالبُ مجتهدًا»">
-            إعراب مثال
+          <button class="if-suggestion" type="button" data-if-suggest="حدثني عن روافد">
+            حدثني عن روافد
           </button>
-          <button class="if-suggestion" type="button" data-if-suggest="ما وزن كلمة «استخراج» وما أصلها؟">
-            وزن صرفي
+          <button class="if-suggestion" type="button" data-if-suggest="من أنت؟">
+            من أنت؟
           </button>
-          <button class="if-suggestion" type="button" data-if-suggest="لخّص درس مهارة الاستماع في مقرر EDUC432">
-            تلخيص درس
+          <button class="if-suggestion" type="button" data-if-suggest="ما الأدوات التي تقدمها روافد؟">
+            ما الأدوات التي تقدمها روافد؟
           </button>
-          <button class="if-suggestion" type="button" data-if-suggest="ما متطلبات مقرر النحو 2 وترتيبه في الخطة؟">
-            متطلبات مقرر
+          <button class="if-suggestion" type="button" data-if-suggest="كيف أستفيد من خطة الدراسة في روافد؟">
+            كيف أستفيد من خطة الدراسة؟
           </button>
         </div>
-        <p class="if-empty-hint">
-          أسأل عن النحو والصرف والبلاغة والأدب، وعن مقررات روافد وخطتها، وعن التربية والتعليم وسلطنة عمان.
-        </p>
       </section>
 
       <div class="if-messages" id="if-messages"></div>
@@ -94,6 +118,22 @@
   </main>
 
   <div class="if-composer-shell">
+    <button class="if-jump" id="if-jump" type="button" tabindex="-1" aria-label="العودة إلى آخر الرد">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v14"></path>
+        <path d="m19 12-7 7-7-7"></path>
+      </svg>
+      <span>آخر الرد</span>
+    </button>
+
+    <div class="if-confirm" id="if-confirm" role="alertdialog" aria-modal="false" aria-labelledby="if-confirm-text" hidden>
+      <p class="if-confirm-text" id="if-confirm-text">سيتم حذف المحادثة الحالية. هل تريد المتابعة؟</p>
+      <div class="if-confirm-actions">
+        <button class="if-confirm-cancel" id="if-confirm-cancel" type="button">إلغاء</button>
+        <button class="if-confirm-ok" id="if-confirm-ok" type="button">حذف المحادثة</button>
+      </div>
+    </div>
+
     <div class="if-composer-width">
       <div class="if-alert" id="if-alert" role="alert" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -133,9 +173,10 @@
         <strong>ابن فارس</strong> قد يخطئ؛ تحقّق من المصادر.
         <span class="if-disclaimer-sub">
           تُحفظ المحادثة في هذا التبويب فقط حتى إغلاقه.
-          <a href="{{ '/ibn-faris/sources/' | relative_url }}">المصادر والترخيص</a>
         </span>
       </p>
     </div>
   </div>
+
+  {% include ibn-faris-settings.html %}
 </div>
