@@ -1792,7 +1792,22 @@
         .slice(0, -1)
         .slice(-MAX_HISTORY)
         .map(function (message) {
-          return { role: message.role, content: cleanAnswer(message.content) };
+          var content = cleanAnswer(message.content);
+
+          // نُعيد كتلة الأداة إلى سياق النموذج كي يرى بيانات الطلب السابق
+          // (مواد ودرجات وساعات) عند طلب التعديل، بدل أن يبنيها من جديد.
+          if (
+            message.role === "assistant" &&
+            Array.isArray(message.toolActions) &&
+            message.toolActions.length
+          ) {
+            content +=
+              "\n```ibnfaris-tool\n" +
+              JSON.stringify(message.toolActions[0]) +
+              "\n```";
+          }
+
+          return { role: message.role, content: content };
         })
         .filter(function (message) {
           return message.content;
