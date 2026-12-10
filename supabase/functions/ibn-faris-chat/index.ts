@@ -22,6 +22,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import {
   IBNAFARIS_POLICY_PROMPT,
   IBNAFARIS_VOICE_PROMPT,
+  MAQAYIS_PROMPT,
 } from "./prompts.ts";
 
 const DEFAULT_ORIGINS = [
@@ -3062,6 +3063,34 @@ function scopeFastPath(question: string): boolean {
   return SCOPE_FAST_KEYWORDS.some((keyword) => normalized.includes(keyword));
 }
 
+// جذر صريح في السؤال («ج ب ر» أو «جذر: ع ل م»): نسترجع مادّته من المقاييس
+// قبل بناء السياق، فيكون الاقتباس من نص ابن فارس لا من الذاكرة.
+function normalizeRootLetters(value: string): string {
+  return value
+    .replace(/[\u064B-\u0652\u0670\u0640]/gu, "")
+    .replace(/\s+/gu, "")
+    .replace(/[أإآٱ]/gu, "ا")
+    .replace(/ة/gu, "ه")
+    .replace(/ى/gu, "ي");
+}
+
+const QUOTED_ROOT_PATTERN = /[«"﴿]\s*([ء-ي](?:\s+[ء-ي]){1,3})\s*[»"﴾]/u;
+const LABELED_ROOT_PATTERN =
+  /(?:^|\s)(?:ماد[ةه]|جذر|أصل|اصل)\s*[:：،-]?\s*([ء-ي](?:\s+[ء-ي]){1,3})(?=\s|$|[،.:؛؟])/u;
+
+function extractExplicitRoot(question: string): string | null {
+  if (!question) return null;
+
+  const raw =
+    question.match(QUOTED_ROOT_PATTERN)?.[1] ??
+    question.match(LABELED_ROOT_PATTERN)?.[1] ??
+    null;
+  if (!raw) return null;
+
+  const root = normalizeRootLetters(raw);
+  return /^[ء-ي]{2,4}$/u.test(root) ? root : null;
+}
+
 // مصنّف ثلاثي متسامح: in / out / unclear. الأصل الإجابة، ولا نرفض إلا ما هو
 // صراحةً خارج النطاق. أي فشل شبكي أو رد غير قابل للتحليل يعود بـ«in».
 async function classifyScope(
@@ -3541,6 +3570,34 @@ function countSharedWords(a: Set<string>, b: Set<string>): number {
   return shared;
 }
 
+// الاقتباس الحرفي دليل كافٍ على استخدام المقطع حتى لو لم يُسمَّ الكتاب:
+// نطابق أطول تتابع متصل من الكلمات (٨ كلمات) بين الإجابة ونص المقطع.
+const QUOTE_RUN_WORDS = 8;
+
+function sharesConsecutiveWords(text: string, source: string): boolean {
+  const textWords = normalizeArabic(text).split(" ").filter(Boolean);
+  const sourceWords = normalizeArabic(source).split(" ").filter(Boolean);
+  if (
+    textWords.length < QUOTE_RUN_WORDS ||
+    sourceWords.length < QUOTE_RUN_WORDS
+  ) {
+    return false;
+  }
+
+  const sourceRuns = new Set<string>();
+  for (let i = 0; i + QUOTE_RUN_WORDS <= sourceWords.length; i += 1) {
+    sourceRuns.add(sourceWords.slice(i, i + QUOTE_RUN_WORDS).join(" "));
+  }
+
+  for (let i = 0; i + QUOTE_RUN_WORDS <= textWords.length; i += 1) {
+    if (sourceRuns.has(textWords.slice(i, i + QUOTE_RUN_WORDS).join(" "))) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function filterUsedSources(options: {
   sources: SourceRef[];
   answer: string;
@@ -3581,6 +3638,7 @@ function filterUsedSources(options: {
         countSharedWords(sourceContentWords(source.title), answerWords) >= 2;
 
       let locatorInAnswer = false;
+      let quotedFromChunk = false;
       if (chunk) {
         const chapter = normalizeArabic(chunk.chapter ?? "");
         const pageLabel = normalizeArabic(
@@ -3590,9 +3648,13 @@ function filterUsedSources(options: {
           (chapter.length >= 4 && answerNorm.includes(chapter)) ||
           (pageLabel.length > 0 && answerNorm.includes(pageLabel)) ||
           (chunk.page !== null && answerTokens.has(String(chunk.page)));
+        quotedFromChunk = sharesConsecutiveWords(
+          options.answer,
+          chunk.content,
+        );
       }
 
-      if (bookMentioned || locatorInAnswer) kept.push(source);
+      if (bookMentioned || locatorInAnswer || quotedFromChunk) kept.push(source);
       continue;
     }
 
@@ -3801,6 +3863,7 @@ function buildSystemPrompt(options: {
   knowledgeContext?: string | null;
   webContext?: string | null;
   heritageVerse?: boolean;
+  maqayis?: boolean;
   toolsEnabled?: boolean;
 }): string {
   // نضع التعليمات الثابتة أولًا حتى يستفيد مزوّد النموذج من تخزين البادئة
@@ -3843,6 +3906,8 @@ function buildSystemPrompt(options: {
 
   if (options.knowledgeContext) {
     sections.push(KNOWLEDGE_PROMPT, options.knowledgeContext);
+    // نصّ مادّة المقاييس له أولوية الاقتباس الحرفي على بقية المقاطع.
+    if (options.maqayis) sections.push(MAQAYIS_PROMPT);
   } else if (options.webContext) {
     sections.push(WEB_SEARCH_PROMPT, options.webContext);
   } else {
@@ -4247,7 +4312,13 @@ Deno.serve(async (request) => {
             questionMatchesPageTitle(retrievalQuestion, pageContextInput)),
       );
       // سؤال عن روافد أو عن ابن فارس: نقرأ صفحات المنصة نفسها ولا نبحث في الويب.
-      const siteSelfQuestion = isRawafidSelfQuestion(retrievalQuestion);
+      // لكن سؤال «مقاييس مادة كذا عند ابن فارس» سؤال معجمي لا تعريفي؛ يبقى
+      // في مسار المعرفة حتى يُستدعى نص المقاييس.
+      const explicitRootEarly = extractExplicitRoot(retrievalQuestion);
+      const siteSelfQuestion =
+        isRawafidSelfQuestion(retrievalQuestion) &&
+        !explicitRootEarly &&
+        !retrievalQuestion.includes("مقاييس");
       const heritageVerseQuestion = isHeritageVerseRequest(retrievalQuestion);
       // أسئلة واضحة النطاق تمرّ بلا نداء مصنّف: صفحة حالية، أو سؤال عن
       // المنصة، أو كلمة لغوية/دراسية صريحة.
@@ -4405,6 +4476,32 @@ Deno.serve(async (request) => {
       );
       mark("judge");
 
+      const explicitRoot = skipExternalSources
+        ? null
+        : explicitRootEarly ?? extractExplicitRoot(question);
+      let maqayisChunk: KnowledgeChunk | null = null;
+      if (explicitRoot && admin) {
+        try {
+          const { data } = await admin.rpc("lookup_maqayis_root", {
+            p_root: explicitRoot,
+          });
+          const row = Array.isArray(data) ? data[0] : null;
+          if (row?.content) {
+            maqayisChunk = {
+              id: Number(row.id),
+              book: String(row.book),
+              chapter: row.chapter ?? null,
+              page: row.page ?? null,
+              content: String(row.content),
+              score: 99,
+            };
+            chunks.unshift(maqayisChunk);
+          }
+        } catch (error) {
+          console.error("maqayis_lookup_failed", error);
+        }
+      }
+
       let knowledgeContext: string | null = null;
       let webContext: string | null = null;
       let webResults: WebSearchResult[] = [];
@@ -4459,6 +4556,7 @@ Deno.serve(async (request) => {
         knowledgeContext,
         webContext,
         heritageVerse: heritageVerseQuestion,
+        maqayis: Boolean(maqayisChunk),
         toolsEnabled: clientToolsEnabled,
       });
 
