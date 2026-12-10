@@ -1815,6 +1815,18 @@
 
       var controller = new AbortController();
       state.controller = controller;
+      var timedOut = false;
+
+      // سقف زمني للرد: إن لم يصل شيء ولم يُغلق الاتصال، نُنهي الطلب برسالة
+      // بدل تعليق الواجهة في حالة «يكتب…» إلى ما لا نهاية.
+      var watchdog = window.setTimeout(function () {
+        timedOut = true;
+        try {
+          controller.abort();
+        } catch (error) {
+          // تجاهل.
+        }
+      }, 120000);
 
       var payload = { messages: history, capabilities: { tools: true } };
       if (window.IbnFarisPageContext && window.IbnFarisPageContext.get) {
@@ -1866,7 +1878,13 @@
         })
         .catch(function (error) {
           if (controller.signal.aborted) {
-            finishTurn(assistant, null, { noAuto: true });
+            finishTurn(
+              assistant,
+              timedOut
+                ? "تأخّر الرد من الخادم. حاول مرة أخرى."
+                : null,
+              { noAuto: true }
+            );
             return;
           }
 
@@ -1879,6 +1897,7 @@
           finishTurn(assistant, friendlyError(error));
         })
         .finally(function () {
+          window.clearTimeout(watchdog);
           if (state.controller === controller) state.controller = null;
         });
     }

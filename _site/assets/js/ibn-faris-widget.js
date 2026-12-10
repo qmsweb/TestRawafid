@@ -120,13 +120,30 @@
 
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
+      var settled = false;
       var element = document.createElement("script");
+
+      // شبكة الجوال قد تعلّق طلبًا بلا خطأ ولا تحميل؛ مهلة صريحة تمنع
+      // بقاء اللوحة في انتظار أبدي (كانت تُعلّق الفتح أحيانًا).
+      var timer = window.setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        element.onload = element.onerror = null;
+        reject(new Error("ibnfaris_asset_timeout"));
+      }, 9000);
+
       element.src = src;
       element.async = false;
       element.onload = function () {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
         resolve();
       };
       element.onerror = function () {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
         reject(new Error("ibnfaris_asset_failed"));
       };
       document.head.appendChild(element);
