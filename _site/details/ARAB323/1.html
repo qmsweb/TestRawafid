@@ -598,14 +598,13 @@
     padding: 12px max(12px, env(safe-area-inset-right))
       max(12px, env(safe-area-inset-bottom))
       max(12px, env(safe-area-inset-left));
+    /* خلفية صلبة بلا blur: يبقى المحتوى خلف الشريط واضحًا وغير مغبّش. */
     background: linear-gradient(
       to top,
-      color-mix(in srgb, var(--rawafid-bg, #f4f6fb) 94%, transparent) 0%,
-      color-mix(in srgb, var(--rawafid-bg, #f4f6fb) 66%, transparent) 58%,
+      var(--rawafid-bg, #f4f6fb) 0%,
+      var(--rawafid-bg, #f4f6fb) calc(100% - 20px),
       transparent 100%
     );
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
     pointer-events: none;
     /* عند فتح لوحة مفاتيح الجوال نرفع الشريط فوقها (يُضبط من JS). */
     transform: translateY(calc(-1 * var(--if-bar-kb, 0px)));
@@ -636,7 +635,7 @@
     width: 100%;
     max-width: 860px;
     margin-inline: auto;
-    padding: 6px;
+    padding: 8px;
     border: 1px solid var(--if-bar-border);
     border-radius: 9999px;
     background: var(--if-bar-surface);
@@ -699,8 +698,8 @@
     flex: 1 1 auto;
     width: 100%;
     min-width: 0;
-    height: 44px;
-    padding: 0 10px;
+    height: 50px;
+    padding: 6px 12px 8px;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -708,7 +707,7 @@
     font-family: inherit;
     font-size: 16px;
     font-weight: 400;
-    line-height: 1.4;
+    line-height: 1.8;
     outline: none;
     cursor: text;
     -webkit-appearance: none;
