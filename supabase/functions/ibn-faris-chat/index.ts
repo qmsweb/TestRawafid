@@ -3596,6 +3596,17 @@ function filterUsedSources(options: {
       continue;
     }
 
+    const titleNormalized = normalizeArabic(source.title);
+    const explicitlyNamed =
+      titleNormalized.length >= 8 && answerNorm.includes(titleNormalized);
+
+    // مصدر المنصة لا يُعرض إلا إذا ذُكر عنوانه في الإجابة؛ وإلا فهو مجرد
+    // مقتطف مسترجع لم يستند إليه النموذج.
+    if (source.kind === "rawafid") {
+      if (explicitlyNamed) kept.push(source);
+      continue;
+    }
+
     const titleWords = sourceContentWords(source.title);
     const bodyWords = sourceContentWords(
       [
@@ -3606,8 +3617,9 @@ function filterUsedSources(options: {
     );
 
     if (
-      countSharedWords(titleWords, answerWords) >= 2 ||
-      countSharedWords(bodyWords, answerWords) >= 4
+      explicitlyNamed ||
+      countSharedWords(titleWords, answerWords) >= 3 ||
+      countSharedWords(bodyWords, answerWords) >= 6
     ) {
       kept.push(source);
     }
