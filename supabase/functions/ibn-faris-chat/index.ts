@@ -72,6 +72,9 @@ const PROFILE_CACHE_TTL_MS = 5 * 60 * 1000;
 const RAWAFID_MATCH_COUNT = 3;
 // حدّ أدنى أعلى للمقالات: كلمة عامة واحدة لا تكفي لجرّ إجابة من مقال آخر.
 const RAWAFID_MIN_SCORE = 9;
+// تطابق روافد القوي يكفي للإجابة من المنصة دون استدعاء RAG أو البحث في الويب.
+// (المقال/العنصر المفتوح يُعدّ قويًا دائمًا عبر درجته 1001/1002.)
+const RAWAFID_STRONG_SCORE = 13;
 const RAWAFID_SNIPPET_CHARS = 700;
 const RAWAFID_CONTEXT_CHARS = 2_200;
 // المقال المفتوح يُرسل نصه كاملًا (حتى سقف فهرس المقالات) لأن السؤال قد يكون
@@ -4504,7 +4507,6 @@ Deno.serve(async (request) => {
       // العنوان، فلا نرفض السؤال بحجة الخروج من التخصص.
       const filmQuestion = !skipExternalSources && isFilmQuestion(question);
       const [
-        candidates,
         scopeDecision,
         pageContext,
         profiles,
@@ -4512,10 +4514,6 @@ Deno.serve(async (request) => {
         siteSelfContext,
         movieMatches,
       ] = await Promise.all([
-        retrieveKnowledge(
-          skipExternalSources || siteSelfQuestion ? "" : retrievalQuestion,
-          debugTimings ? timings : undefined,
-        ),
         fastScope
           ? Promise.resolve<"in" | "out" | "unclear">("in")
           : classifyScope(
@@ -4624,8 +4622,9 @@ Deno.serve(async (request) => {
 
       send({ type: "status", text: "أتحقق من المقاطع…" });
 
-      const [chunks, rawafid, studyPlanPrompt] = await Promise.all([
-        judgeChunks(retrievalQuestion, candidates, auxiliaryUsage),
+      // الترتيب: روافد أولًا، فإن لم يوجد تطابق قوي فـ RAG، ثم الويب لاحقًا.
+      // نبقي روافد وخطة الدراسة متوازيين، ثم نستدعي RAG فقط عند الحاجة.
+      const [rawafid, studyPlanPrompt] = await Promise.all([
         retrieveRawafidContext(
           rawafidQuestion,
           page,
@@ -4644,6 +4643,32 @@ Deno.serve(async (request) => {
           snippet.source === "المقال المفتوح" ||
           snippet.source === "العنصر المفتوح",
       );
+      // مقتطف «الصفحة الحالية» لا يُحسب تطابقًا: هو مجرد بيانات الصفحة المفتوحة.
+      const rawafidTopScore = rawafid.snippets.reduce(
+        (top, snippet) =>
+          snippet.source === "الصفحة الحالية"
+            ? top
+            : Math.max(top, snippet.score),
+        0,
+      );
+      // سؤال معجمي صريح (مقاييس/جذر): كتب المعاجم أولى من مقتطف روافد، فلا
+      // يُختصر المسار على روافد حتى لو تطابق مقال فيها.
+      const maqayisQuestion =
+        Boolean(explicitRootEarly ?? extractExplicitRoot(question)) ||
+        retrievalQuestion.includes("مقاييس");
+      const rawafidStrong =
+        (hasOpenedArticle || rawafidTopScore >= RAWAFID_STRONG_SCORE) &&
+        !maqayisQuestion;
+      mark("rawafid");
+
+      let chunks: KnowledgeChunk[] = [];
+      if (!rawafidStrong && !skipExternalSources && !siteSelfQuestion) {
+        const candidates = await retrieveKnowledge(
+          retrievalQuestion,
+          debugTimings ? timings : undefined,
+        );
+        chunks = await judgeChunks(retrievalQuestion, candidates, auxiliaryUsage);
+      }
       mark("judge");
 
       const explicitRoot = skipExternalSources
@@ -4678,13 +4703,13 @@ Deno.serve(async (request) => {
 
       if (skipExternalSources || siteSelfQuestion) {
         // بيانات الصفحة أو المنصة نفسها هي المصدر هنا.
+      } else if (rawafidStrong && !maqayisChunk) {
+        // تطابق قوي في روافد: نجيب من المنصة ونستغني عن RAG والويب.
       } else if (chunks.length > 0) {
         knowledgeContext = formatKnowledgeContext(chunks);
       } else if (heritageVerseQuestion) {
         // لا نبحث في الويب عن أبيات تراثية؛ snippets الويب لا تثبت النسبة،
         // ويُكتفى بتعليمات التحقق والتصريح بالإنشاء عند عدم التيقن.
-      } else if (hasOpenedArticle) {
-        // نص المقال المفتوح متاح؛ نكتفي به مع معرفة النموذج العامة.
       } else {
         send({ type: "status", text: "أبحث عن مصادر إضافية…" });
         webResults = await searchWeb(retrievalQuestion);
@@ -4768,6 +4793,8 @@ Deno.serve(async (request) => {
           profileChars: profilePrompt?.length ?? 0,
           studyPlanChars: studyPlanPrompt?.length ?? 0,
           rawafidChars: rawafidContext.length,
+          rawafidScore: rawafidTopScore,
+          rawafidStrong,
           siteSelfChars: siteSelfContext?.length ?? 0,
           knowledgeChars: knowledgeContext?.length ?? 0,
           webChars: webContext?.length ?? 0,
