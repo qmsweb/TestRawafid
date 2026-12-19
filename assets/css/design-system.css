@@ -800,3 +800,18 @@ html:not([data-theme="dark"]) .menu-toggle[aria-expanded="true"] {
     min-height: auto;
   }
 }
+
+/* ------------------------------------------------------------
+   9. إخفاء قائمة التنقل العلوية (الشريط السفلي يتولى التنقل)
+   ------------------------------------------------------------ */
+.nav-links,
+.menu-toggle,
+.nav-overlay {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .nav-actions .theme-toggle {
+    display: flex;
+  }
+}

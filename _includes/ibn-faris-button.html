@@ -33,11 +33,10 @@
   .if-bar {
     position: fixed;
     right: 0;
-    bottom: 0;
+    bottom: calc(var(--rw-tabbar-h, 64px) + env(safe-area-inset-bottom));
     left: 0;
     z-index: 1001;
-    padding: 12px max(12px, env(safe-area-inset-right))
-      max(12px, env(safe-area-inset-bottom))
+    padding: 12px max(12px, env(safe-area-inset-right)) 12px
       max(12px, env(safe-area-inset-left));
     /* خلفية صلبة بلا blur: يبقى المحتوى خلف الشريط واضحًا وغير مغبّش. */
     background: linear-gradient(
@@ -234,8 +233,7 @@
 
   @media (max-width: 480px) {
     .if-bar {
-      padding: 10px max(10px, env(safe-area-inset-right))
-        max(10px, env(safe-area-inset-bottom))
+      padding: 10px max(10px, env(safe-area-inset-right)) 10px
         max(10px, env(safe-area-inset-left));
     }
 
