@@ -10,8 +10,8 @@
   <link rel="icon" href="/images/favicon.png" type="image/png">
   <link rel="stylesheet" href="/assets/doc/documentary.css"><link rel="preload" as="fetch" href="/assets/doc/slider.json" type="application/json" fetchpriority="high"><link rel="preload" as="fetch" href="/assets/doc/movies.json" type="application/json"><meta property="og:title" content="روافد وثائقي">
   <meta property="og:description" content="قسم الأفلام الوثائقية من منصة روافد">
-  <meta property="og:image" content="https://rawafid.jassim.one/images/cover.png">
-  <meta property="og:url" content="https://rawafid.jassim.one/doc">
+  <meta property="og:image" content="https://test-rwfd.jassim.one/images/cover.png">
+  <meta property="og:url" content="https://test-rwfd.jassim.one/doc">
   <meta property="og:type" content="website">
   <script>
     (function () {
@@ -25,8 +25,8 @@
 
 
 <link rel="stylesheet" href="/assets/css/ibn-faris-settings.css">
-<link rel="canonical" href="https://rawafid.jassim.one/doc">
-<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://test-rwfd.jassim.one/doc">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 
 
 <meta name="description" content="قسم الأفلام الوثائقية من منصة روافد">
@@ -36,12 +36,12 @@
 {
   "@context": "https://schema.org",
   "@type": "Organization",
-  "@id": "https://rawafid.jassim.one/#organization",
+  "@id": "https://test-rwfd.jassim.one/#organization",
   "name": "منصة روافد",
-  "url": "https://rawafid.jassim.one/",
+  "url": "https://test-rwfd.jassim.one/",
   "logo": {
     "@type": "ImageObject",
-    "url": "https://rawafid.jassim.one/images/rawafid-1.png"
+    "url": "https://test-rwfd.jassim.one/images/rawafid-1.png"
   },
   "description": "منصة روافد التعليمية",
   "inLanguage": "ar"
@@ -60,8 +60,8 @@
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://rawafid.jassim.one/" },
-    { "@type": "ListItem", "position": 2, "name": "روافد وثائقي", "item": "https://rawafid.jassim.one/doc" }
+    { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://test-rwfd.jassim.one/" },
+    { "@type": "ListItem", "position": 2, "name": "روافد وثائقي", "item": "https://test-rwfd.jassim.one/doc" }
   ]
 }
 </script>
@@ -1683,6 +1683,8 @@
       else startAutoplay();
     });
 
+    const visibleMovies = (list) => (Array.isArray(list) ? list.filter((movie) => !movie.hidden) : []);
+
     const initializePage = async () => {
       const [slidesResult, moviesResult] = await Promise.allSettled([
         loadJson(root.dataset.sliderUrl),
@@ -1691,8 +1693,8 @@
 
       if (slidesResult.status === 'fulfilled' && slidesResult.value.length) {
         slides = slidesResult.value;
-      } else if (moviesResult.status === 'fulfilled' && moviesResult.value.length) {
-        slides = moviesResult.value;
+      } else if (moviesResult.status === 'fulfilled' && visibleMovies(moviesResult.value).length) {
+        slides = visibleMovies(moviesResult.value);
       } else {
         showError();
         return;
@@ -1701,7 +1703,7 @@
       buildDots();
       applySlide(0);
       if (moviesResult.status === 'fulfilled') {
-        renderMovies(moviesResult.value);
+        renderMovies(visibleMovies(moviesResult.value));
       } else {
         moviesEmpty.hidden = false;
         moviesEmptyText.textContent = 'تعذر تحميل قائمة الأفلام.';

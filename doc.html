@@ -430,6 +430,8 @@ preload:
       else startAutoplay();
     });
 
+    const visibleMovies = (list) => (Array.isArray(list) ? list.filter((movie) => !movie.hidden) : []);
+
     const initializePage = async () => {
       const [slidesResult, moviesResult] = await Promise.allSettled([
         loadJson(root.dataset.sliderUrl),
@@ -438,8 +440,8 @@ preload:
 
       if (slidesResult.status === 'fulfilled' && slidesResult.value.length) {
         slides = slidesResult.value;
-      } else if (moviesResult.status === 'fulfilled' && moviesResult.value.length) {
-        slides = moviesResult.value;
+      } else if (moviesResult.status === 'fulfilled' && visibleMovies(moviesResult.value).length) {
+        slides = visibleMovies(moviesResult.value);
       } else {
         showError();
         return;
@@ -448,7 +450,7 @@ preload:
       buildDots();
       applySlide(0);
       if (moviesResult.status === 'fulfilled') {
-        renderMovies(moviesResult.value);
+        renderMovies(visibleMovies(moviesResult.value));
       } else {
         moviesEmpty.hidden = false;
         moviesEmptyText.textContent = 'تعذر تحميل قائمة الأفلام.';

@@ -1,7 +1,7 @@
 # أساسات الموقع
 title: "منصة روافد"
 description: "منصة روافد التعليمية"
-url: "https://rawafid.jassim.one"
+url: "https://test-rwfd.jassim.one"
 
 # روابط المقالات النظيفة: /blog/test بدلاً من blog.html?i=test
 permalink: /blog/:slug

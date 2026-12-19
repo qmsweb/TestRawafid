@@ -3,14 +3,14 @@
   يُضاف داخل <head> في كل القوالب.
 ========================================================{% endcomment %}
 {% assign seo_canonical = page.url | absolute_url %}
-{% assign seo_noindex = false %}
+{% assign seo_noindex = true %}
 {% if page.layout == 'search' or page.layout == 'rate' or page.layout == '404' or page.layout == 'exam_print' or page.layout == 'calendar_print' or page.sitemap == false %}
   {% assign seo_noindex = true %}
 {% endif %}
 
 <link rel="stylesheet" href="{{ '/assets/css/ibn-faris-settings.css' | relative_url }}">
 <link rel="canonical" href="{{ seo_canonical }}">
-<meta name="robots" content="{% if seo_noindex %}noindex{% else %}index, follow{% endif %}">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 
 {% if page.description %}
 <meta name="description" content="{{ page.description | strip_html | strip_newlines | truncate: 160 }}">

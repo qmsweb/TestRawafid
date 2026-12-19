@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>لعبة تفاعلية</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+  :root{
+    --primary:#1a2ac6; --primary-dark:#14209e; --primary-soft:#eff1ff;
+    --bg:#ffffff; --surface:#ffffff; --text:#2d2d2d; --muted:#666666;
+    --border:#ccd1e0; --success:#1e9e5a; --error:#d93a2b; --accent:#ffcc00;
+    --r-sm:8px; --r-md:12px; --r-lg:16px;
+    --shadow:0 6px 24px rgba(26,42,198,.08), 0 1px 3px rgba(0,0,0,.05);
+    --font: "Thmanyah Sans","IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0; background:#ffffff; color:var(--text); font-family:var(--font);
+    display:flex; flex-direction:column; min-height:100dvh;
+  }
+  .wrap{width:min(1200px,94vw); margin:0 auto; padding:14px 0 24px; flex:1; display:flex; flex-direction:column; gap:16px}
+
+  header.bar{display:flex; align-items:center; gap:14px; justify-content:space-between; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:10px; min-width:0}
+  .brand img{height:34px; width:auto; opacity:.95}
+  .brand .sep{width:1px; height:26px; background:var(--border)}
+  .brand h1{font-size:clamp(17px,2.2vw,22px); margin:0; font-weight:700; letter-spacing:0}
+  .brand small{display:block; color:var(--muted); font-size:12px; font-weight:400; margin-top:2px}
+
+  .scores{display:flex; gap:10px; align-items:center}
+  .team{
+    display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--r-md); padding:8px 14px; box-shadow:var(--shadow); font-weight:700; font-size:16px;
+    transition:border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .team .dot{width:12px; height:12px; border-radius:50%; background:var(--primary); flex:0 0 auto}
+  .team.b .dot{background:var(--accent)}
+  .team .val{font-variant-numeric:tabular-nums; min-width:2ch; text-align:center}
+  .team.active{border-color:var(--primary); transform:translateY(-2px); box-shadow:0 8px 22px rgba(26,42,198,.18)}
+  .team.solo{display:none}
+
+  .stage{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg);
+    box-shadow:var(--shadow); padding:clamp(18px,3vw,34px); flex:1; display:flex; flex-direction:column;
+    min-height:52vh; position:relative; overflow:hidden;
+  }
+  .stage::after{content:""; position:absolute; right:0; top:0; width:6px; height:100%;
+    background:linear-gradient(180deg,var(--primary),var(--primary-dark))}
+  .meta{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px}
+  .pill{background:var(--primary-soft); color:var(--primary); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:700}
+  .pill.ghost{background:transparent; border:1px solid var(--border); color:var(--muted)}
+  .timer{margin-inline-start:auto; display:flex; align-items:center; gap:8px; color:var(--muted); font-weight:700; font-size:15px}
+  .timer .bar{width:120px; height:8px; border-radius:999px; background:var(--border); overflow:hidden}
+  .timer .fill{height:100%; width:100%; background:var(--primary); transition:width .95s linear, background .3s}
+  .timer.low .fill{background:var(--error)}
+
+  .q{font-size:clamp(22px,3.4vw,38px); font-weight:700; line-height:1.55; margin:6px 0 4px; display:flex; align-items:center; flex:1; padding-block:10px}
+  .sub{color:var(--muted); font-size:clamp(15px,1.8vw,18px); margin-bottom:8px}
+
+  .options{display:grid; gap:12px; margin-top:6px; grid-template-columns:1fr 1fr}
+  .options.three{grid-template-columns:repeat(3,1fr)}
+  .options.one{grid-template-columns:1fr}
+  @media (max-width:720px){ .options,.options.three{grid-template-columns:1fr} }
+  .opt{
+    font-family:var(--font); text-align:start; cursor:pointer; background:var(--surface); color:var(--text);
+    border:2px solid var(--border); border-radius:var(--r-md); padding:clamp(14px,2vw,22px) 18px;
+    font-size:clamp(16px,2.1vw,22px); font-weight:600; line-height:1.5; display:flex; gap:12px; align-items:center;
+    transition:transform .12s, border-color .15s, background .15s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--primary); transform:translateY(-1px)}
+  .opt:disabled{cursor:default; color:var(--text); opacity:1}
+  .opt .k{flex:0 0 auto; width:30px; height:30px; border-radius:8px; background:var(--primary-soft); color:var(--primary);
+    display:grid; place-items:center; font-size:15px; font-weight:700}
+  .opt.correct{border-color:var(--success); background:color-mix(in srgb, var(--success) 12%, var(--surface))}
+  .opt.correct .k{background:var(--success); color:#fff}
+  .opt.wrong{border-color:var(--error); background:color-mix(in srgb, var(--error) 10%, var(--surface)); opacity:.9}
+  .opt.wrong .k{background:var(--error); color:#fff}
+
+  .feedback{margin-top:16px; border-radius:var(--r-md); padding:14px 18px; font-size:clamp(15px,1.9vw,19px);
+    line-height:1.7; border:1px solid var(--border); background:var(--surface); color:var(--text); display:none; font-weight:500; box-shadow:inset 0 0 0 1px transparent}
+  .feedback.show{display:block; animation:in .22s ease}
+  .feedback b{color:var(--primary)}
+  .feedback.ok{border-color:var(--success)}
+  .feedback.no{border-color:var(--error)}
+  @keyframes in{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:18px}
+  .btn{
+    font-family:var(--font); cursor:pointer; border:0; border-radius:var(--r-md); padding:14px 26px;
+    font-size:clamp(16px,1.9vw,19px); font-weight:700; background:var(--primary); color:#fff;
+    box-shadow:0 6px 18px rgba(26,42,198,.25); transition:transform .12s, background .15s;
+  }
+  .btn:hover{background:var(--primary-dark); transform:translateY(-1px)}
+  .btn.ghostbtn{background:transparent; color:var(--primary); border:2px solid var(--border); box-shadow:none}
+  .btn.ghostbtn:hover{border-color:var(--primary); background:var(--primary-soft)}
+  .btn[hidden]{display:none}
+
+  /* start / end screens */
+  .hero{display:flex; flex-direction:column; gap:16px; justify-content:center; flex:1}
+  .kicker{color:var(--primary); font-weight:700; letter-spacing:.2px; font-size:15px}
+  .hero h2{font-size:clamp(28px,5vw,54px); line-height:1.25; margin:0}
+  .hero p{color:var(--muted); font-size:clamp(16px,2vw,20px); line-height:1.8; margin:0; max-width:70ch}
+  .modes{display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:640px}
+  @media (max-width:640px){.modes{grid-template-columns:1fr}}
+  .mode{background:var(--surface); border:2px solid var(--border); border-radius:var(--r-md); padding:18px; cursor:pointer;
+    font-family:var(--font); text-align:start; color:var(--text); transition:border-color .15s, transform .12s}
+  .mode:hover{border-color:var(--primary); transform:translateY(-1px)}
+  .mode.sel{border-color:var(--primary); background:var(--primary-soft)}
+  .mode b{display:block; font-size:18px; margin-bottom:4px}
+  .mode span{color:var(--muted); font-size:14px}
+
+  .result{display:flex; gap:20px; align-items:center; flex-wrap:wrap}
+  .result .num{font-size:clamp(40px,7vw,76px); font-weight:700; color:var(--primary); font-variant-numeric:tabular-nums}
+  .rule{background:var(--primary-soft); border-radius:var(--r-md); padding:18px 20px; font-size:clamp(17px,2vw,21px);
+    line-height:1.8; border-inline-start:6px solid var(--primary)}
+  footer{color:var(--muted); font-size:13px; text-align:center; padding-top:6px}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="brand">
+      <img src="../../images/rawafid-blue.png" alt="روافد" onerror="this.style.display='none'">
+    </div>
+    <div class="scores">
+      <div class="team a" id="teamA"><span class="dot"></span> <span id="lblA">الفريق الأول</span> <span class="val" id="scoreA">0</span></div>
+      <div class="team b" id="teamB"><span class="dot"></span> <span id="lblB">الفريق الثاني</span> <span class="val" id="scoreB">0</span></div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage" aria-live="polite"></main>
+  <footer>روافد ©️ 2026</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {round:"الجولة 1 · صنف الموقف", prompt:"زميلك يتحدث، فتقول له بنبرة حادة: (هل انتهيت؟)", options:["مقاطعة مباشرة (فجة)","مقاطعة غير مباشرة","مداخلة حسنة","استماع فعال"], answer:0,
+   why:"هذه مقاطعة مباشرة فجة؛ وهي تكاد تساوي أن تقول له: أنت شخص أحمق لا يتوقف عن الحديث."},
+  {round:"الجولة 1 · صنف الموقف", prompt:"أثناء حديث صديقك تقول: (هذا يذكرني بـ…) ثم تنتقل إلى موضوع آخر.", options:["مقاطعة مباشرة (فجة)","مقاطعة غير مباشرة","مداخلة حسنة","استماع فعال"], answer:1,
+   why:"عبارات مثل (هذا يذكرني بـ…) تنحرف عن موضوع الحديث، فهي النوع الثاني: المقاطعة غير المباشرة."},
+  {round:"الجولة 1 · صنف الموقف", prompt:"بعد أن سكت المتحدث، تقول: (هل تسمح لي أن أضيف نقطة مهمة؟)", options:["مقاطعة مباشرة (فجة)","مقاطعة غير مباشرة","مداخلة حسنة","استماع فعال"], answer:2,
+   why:"طلبت الإذن بعد انتهاء الحديث وبأسلوب مؤدب؛ هذه مداخلة حسنة تضيف قيمة."},
+
+  {round:"الجولة 2 · صحيح أم خطأ؟", prompt:"للمقاطعة نوعان: مباشرة (فجة) وغير مباشرة.", options:["صحيح","خطأ"], answer:0,
+   why:"هذا ما تشير إليه المراجع، وقد عرضه النص في فقرته الأولى."},
+  {round:"الجولة 2 · صحيح أم خطأ؟", prompt:"مقاطعة الحديث تزيد المتحدث وضوحا وتعينه على التركيز.", options:["صحيح","خطأ"], answer:1,
+   why:"العكس؛ المقاطعة تشتت المتحدث، وتحول بينك وبين معرفة المزيد مما يريد قوله."},
+  {round:"الجولة 3 · الكلمة ومعناها", prompt:"ما معنى (فجة) في: مقاطعة فجة؟", options:["مفاجئة حادة بلا تهذيب","قصيرة جدا","مبهجة ومحمودة","متكررة"], answer:0,
+   why:"الفجة هنا: المباغتة الجافة الخالية من التهذيب والمراعاة."},
+];
+
+const ROUND_RULE = { "الجولة 1 · صنف الموقف":"", "الجولة 2 · صحيح أم خطأ؟":"", "الجولة 3 · الكلمة ومعناها":"" };
+
+const state = { mode:"teams", i:0, turn:0, scores:[0,0], answered:false, timeLeft:0, timerId:null };
+const els = {
+  stage: document.getElementById('stage'),
+  scoreA: document.getElementById('scoreA'),
+  scoreB: document.getElementById('scoreB'),
+  teamA: document.getElementById('teamA'),
+  teamB: document.getElementById('teamB')
+};
+const OPT_SECONDS = 25;
+
+function scoreRender(){
+  els.scoreA.textContent = state.scores[0];
+  els.scoreB.textContent = state.scores[1];
+  const active = state.mode==='teams' ? state.turn : -1;
+  els.teamA.classList.toggle('active', active===0);
+  els.teamB.classList.toggle('active', active===1);
+  const solo = state.mode!=='teams';
+  document.getElementById('lblA').textContent = solo ? 'نقاطك' : 'الفريق الأول';
+  els.teamA.classList.remove('solo');
+  els.teamB.classList.toggle('solo', solo);
+}
+
+function startScreen(){
+  clearTimer();
+  state.i=0; state.turn=0; state.scores=[0,0]; state.mode='teams'; state.answered=false;
+  scoreRender();
+  els.stage.innerHTML = `
+    <div class="hero">
+      <div class="kicker">لعبة تفاعلية</div>
+      <p>6 أسئلة في ثلاث جولات: صنف الموقف، وصحيح أم خطأ، والكلمة ومعناها.
+         كل إجابة صحيحة <b>20 نقطة</b>، ولديك <b>25 ثانية</b> لكل سؤال.</p>
+      <div class="modes">
+        <button class="mode sel" data-mode="teams"><b>فريقان</b><span>الفريقان يتناوبان على السؤال</span></button>
+        <button class="mode" data-mode="solo"><b>فردي</b><span>طالب واحد، نقاط متتابعة</span></button>
+      </div>
+      <div class="row"><button class="btn" id="startBtn">ابدأ اللعبة</button>
+        <span class="sub" style="margin:0">اختر الجواب باللمس على الشاشة</span></div>
+    </div>`;
+  els.stage.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{
+    els.stage.querySelectorAll('.mode').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); state.mode=b.dataset.mode; scoreRender();
+  }));
+  document.getElementById('startBtn').addEventListener('click', ()=>questionScreen());
+}
+
+function questionScreen(){
+  clearTimer();
+  if(state.i >= QUESTIONS.length){ return endScreen(); }
+  state.answered=false;
+  const q = QUESTIONS[state.i];
+  const cols = q.options.length===2 ? 'one' : (q.options.length===3 ? 'three' : '');
+  els.stage.innerHTML = `
+    <div class="meta">
+      <span class="pill">${q.round}</span>
+      <span class="pill ghost">السؤال ${state.i+1} / ${QUESTIONS.length}</span>
+      ${state.mode==='teams'?`<span class="pill ghost">دور: ${state.turn===0?'الفريق الأول':'الفريق الثاني'}</span>`:''}
+      <span class="timer" id="timer"><span class="bar"><span class="fill" id="fill"></span></span><span id="clock">${OPT_SECONDS}</span></span>
+    </div>
+    <div class="q">${q.prompt}</div>
+    <div class="options ${cols}" id="opts">
+      ${q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${['1','2','3','4'][k]}</span><span>${o}</span></button>`).join('')}
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div class="row"><button class="btn" id="next" hidden>التالي</button>
+      <button class="btn ghostbtn" id="quit">إنهاء</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.k)));
+  document.getElementById('next').addEventListener('click',()=>{ state.i++; questionScreen(); });
+  document.getElementById('quit').addEventListener('click', endScreen);
+  startTimer();
+}
+
+function startTimer(){
+  state.timeLeft = OPT_SECONDS;
+  const fill=document.getElementById('fill'), clock=document.getElementById('clock'), box=document.getElementById('timer');
+  fill.style.width='100%';
+  state.timerId = setInterval(()=>{
+    state.timeLeft--;
+    clock.textContent = Math.max(0,state.timeLeft);
+    fill.style.width = Math.max(0,(state.timeLeft/OPT_SECONDS)*100)+'%';
+    box.classList.toggle('low', state.timeLeft<=7);
+    if(state.timeLeft<=0){ clearTimer(); answer(-1); }
+  },1000);
+}
+function clearTimer(){ if(state.timerId){ clearInterval(state.timerId); state.timerId=null; } }
+
+function answer(k){
+  if(state.answered) return;
+  state.answered=true; clearTimer();
+  const q=QUESTIONS[state.i];
+  const fb=document.getElementById('fb');
+  document.querySelectorAll('.opt').forEach(b=>{
+    b.disabled=true;
+    const kk=+b.dataset.k;
+    if(kk===q.answer) b.classList.add('correct');
+    if(kk===k && k!==q.answer) b.classList.add('wrong');
+  });
+  const ok = k===q.answer;
+  if(ok){ state.scores[state.mode==='teams'?state.turn:0] += 20; scoreRender(); }
+  fb.className='feedback show '+(ok?'ok':'no');
+  fb.innerHTML = (ok?'<b>إجابة صحيحة — 20 نقطة.</b> ':(k===-1?'<b>انتهى الوقت.</b> ':'<b>إجابة غير صحيحة.</b> ')) + q.why;
+  document.getElementById('next').hidden=false;
+  document.getElementById('next').textContent = (state.i+1>=QUESTIONS.length)?'النتيجة':'التالي';
+  if(state.mode==='teams') state.turn = 1-state.turn;
+  scoreRender();
+}
+
+function endScreen(){
+  clearTimer();
+  const a=state.scores[0], b=state.scores[1];
+  const solo = state.mode!=='teams';
+  let head, detail;
+  if(solo){ head='مجموعك'; detail=`من أصل ${QUESTIONS.length*20} نقطة`; }
+  else if(a===b){ head='تعادل!'; detail='نقطة لكل فريق'; }
+  else { head = `الفريق ${a>b?'الأول':'الثاني'} يفوز`; detail=`مقابل ${Math.min(a,b)} نقطة`; }
+  els.stage.innerHTML = `
+    <div class="hero">
+      <div class="kicker">انتهت اللعبة</div>
+      <div class="result"><h2 style="margin:0">${head}</h2><span class="num">${Math.max(a,b)}</span></div>
+      <p class="sub" style="font-size:18px">${detail}</p>
+      <div class="rule"><b>قاعدتنا من اليوم:</b> أنصت حتى يتم المتحدث كلامه، فإن أردت المداخلة استأذنت بتعليق مؤدب يضيف قيمة… ولا أشتت أحدا.</div>
+      <div class="row"><button class="btn" id="again">إعادة اللعب</button>
+        <a class="btn ghostbtn" href="#" id="home" style="text-decoration:none">روافد</a></div>
+    </div>`;
+  document.getElementById('again').addEventListener('click', startScreen);
+  document.getElementById('home').addEventListener('click', e=>{e.preventDefault(); window.location.href='../../';});
+}
+
+document.addEventListener('keydown', e=>{
+  const map={'1':0,'2':1,'3':2,'4':3,'1':0,'2':1,'3':2,'4':3};
+  if(e.key in map && document.querySelector('.opt:not(:disabled)')) answer(map[e.key]);
+  if((e.key===' '||e.key==='Enter') && !document.getElementById('next')?.hidden) { e.preventDefault(); state.i++; questionScreen(); }
+});
+
+scoreRender();
+startScreen();
+</script>
+</body>
+</html>

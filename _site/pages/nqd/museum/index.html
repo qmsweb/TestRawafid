@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="light">
+  <title>معرض المنهج التاريخي — النقد الأدبي</title>
+  <meta name="description" content="معرض ثلاثي الأبعاد لدرس المنهج التاريخي في النقد الأدبي.">
+  <meta property="og:title" content="معرض المنهج التاريخي — تجربة ثلاثية الأبعاد">
+  <meta property="og:description" content="جولة متحفية ثلاثية الأبعاد في المنهج التاريخي للنقد الأدبي: من البهو إلى المخرج.">
+  <meta property="og:image" content="../images/film-poster.jpg">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../variables.css">
+  <link rel="stylesheet" href="css/museum.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-label="مشهد المعرض ثلاثي الأبعاد"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <video id="film-video" class="film-audio-source" preload="none" muted playsinline src="../media/nqd-film.mp4"></video>
+
+  <div class="museum-ui" id="museum-ui">
+    <header class="topbar" id="topbar">
+      <a class="brand" href="./index.html" aria-label="معرض المنهج التاريخي">
+        <span class="brand__name">معرض المنهج التاريخي</span>
+      </a>
+      <span class="topbar__note">النقد الأدبي</span>
+    </header>
+
+    <section class="station-card" aria-live="polite" aria-atomic="true">
+      <div class="station-card__meta">
+        <span class="station-card__label">المحطة</span>
+        <span class="station-card__number" id="station-number" dir="ltr">01 / 09</span>
+      </div>
+      <h1 class="station-card__title" id="station-title">البهو</h1>
+      <p class="station-card__line" id="station-line">ثلاثة عوامل تتقاطع في كل نص: العرق، والبيئة، والزمان.</p>
+      <p class="station-card__hint">اسحب للدوران · ← → بين المحطات</p>
+    </section>
+
+    <footer class="tourbar" aria-label="شريط الجولة">
+      <div class="tourbar__nav" aria-label="التنقل بين المحطات">
+        <button class="tour-step" id="tour-prev" type="button" aria-label="المحطة السابقة">
+          <span class="tour-step__label">السابق</span>
+        </button>
+        <button class="tour-step tour-step--primary" id="tour-next" type="button" aria-label="المحطة التالية">
+          <span class="tour-step__label">التالي</span>
+        </button>
+      </div>
+
+      <div class="tourbar__center">
+        <div class="tour-dots" id="tour-dots" role="group" aria-label="محطات الجولة"></div>
+        <span class="tourbar__current" id="station-current">البهو</span>
+      </div>
+
+      <div class="tourbar__actions">
+        <button class="pill-btn pill-btn--ghost" id="tour-recenter" type="button">إعادة التمركز</button>
+        <a class="pill-btn pill-btn--ghost" href="../index.html">الوضع النصي</a>
+      </div>
+    </footer>
+
+    <aside class="side-panel" id="side-panel" aria-hidden="true" aria-label="تفاصيل المعروض">
+      <div class="side-panel__head">
+        <span class="side-panel__kicker">من المعرض</span>
+        <button class="side-panel__close" id="panel-close" type="button" aria-label="إغلاق اللوحة">✕</button>
+      </div>
+      <h2 class="side-panel__title" id="panel-title"></h2>
+      <div class="side-panel__body" id="panel-body"></div>
+    </aside>
+
+    <div class="exit-actions" id="exit-actions" aria-label="أزرار المخرج">
+      <a class="pill-btn pill-btn--sky" href="./index.html?stop=atrium">عد إلى البداية</a>
+      <a class="pill-btn pill-btn--ghost" href="../index.html">الوضع النصي</a>
+    </div>
+
+    <div class="film-controls" id="film-controls" aria-label="تحكم الفيلم">
+      <button class="film-btn" id="film-play" type="button" aria-label="تشغيل/إيقاف">▶</button>
+      <button class="film-btn" id="film-mute" type="button" aria-label="كتم الصوت">🔇</button>
+      <input class="film-progress" id="film-progress" type="range" min="0" max="1000" value="0" aria-label="تقدّم الفيلم">
+    </div>
+
+    <button class="film-overlay-play" id="film-overlay-play" type="button" hidden aria-label="تشغيل الفيلم">▶ شغل الفيلم</button>
+  </div>
+
+  <div class="loading museum-ui" id="loading">
+    <div class="loading__card">
+      <p class="loading__kicker">مختبر النقد الأدبي</p>
+      <h2 class="loading__title">معرض المنهج التاريخي</h2>
+      <p class="loading__sub">المنهج التاريخي — تجربة ثلاثية الأبعاد</p>
+
+      <div class="loading__progress" id="loading-progress" role="progressbar" aria-label="تقدّم التحميل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="loading__bar" id="loading-bar"></span>
+      </div>
+
+      <p class="loading__status" id="loading-status">تهيئة المشهد…</p>
+      <button class="loading__enter" id="enter-museum" type="button" disabled>ادخل المعرض</button>
+    </div>
+  </div>
+
+  <div class="fallback" id="fallback" hidden>
+    <div class="fallback__card">
+      <p class="fallback__kicker">معرض المنهج التاريخي</p>
+      <h2>المعرض يحتاج WebGL</h2>
+      <p data-fallback-message>تعذر تشغيل المشهد ثلاثي الأبعاد على هذا الجهاز أو المتصفح.</p>
+      <a class="pill-btn" href="../index.html">الوضع النصي</a>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="fallback">
+      <div class="fallback__card">
+        <h2>المعرض يحتاج JavaScript</h2>
+        <p>يمكنك قراءة الدرس في <a href="../index.html">الوضع النصي</a>.</p>
+      </div>
+    </div>
+  </noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

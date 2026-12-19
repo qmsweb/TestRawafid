@@ -26,6 +26,9 @@ import {
 } from "./prompts.ts";
 
 const DEFAULT_ORIGINS = [
+  "https://ibnfaris.com",
+  "https://www.ibnfaris.com",
+  "https://chat.ibnfaris.com",
   "https://rawafid.jassim.one",
   "https://www.rawafid.jassim.one",
   "https://test-rwfd.jassim.one",
@@ -1770,6 +1773,163 @@ function sanitizeSingleToolBlock(
   }
 
   return "```ibnfaris-tool\n" + JSON.stringify(action) + "\n```";
+}
+
+// ============================================================
+// 2.47 تحقق مخرجات أداة إنشاء الاختبار (3 أسئلة كحد أقصى لكل نوع)
+// ============================================================
+type QuizQuestion = {
+  type: "mcq" | "tf" | "essay";
+  question: string;
+  choices?: string[];
+  answer: string;
+  explanation?: string;
+  points: number;
+};
+
+type QuizPayload = {
+  title: string;
+  subject: string;
+  questions: QuizQuestion[];
+};
+
+const QUIZ_MAX_PER_TYPE = 3;
+const QUIZ_MAX_TOTAL = 9;
+
+function cleanQuizQuestion(raw: unknown): QuizQuestion | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const q = raw as Record<string, unknown>;
+  const typeRaw = String(q.type ?? "").trim().toLowerCase();
+  const question = cleanText(q.question, 1200);
+  if (!question) return null;
+  const explanation = cleanText(q.explanation, 800) ?? undefined;
+  const points = Number(q.points) === 2 ? 2 : 1;
+
+  if (
+    typeRaw === "mcq" ||
+    typeRaw === "choice" ||
+    typeRaw === "multiple" ||
+    typeRaw === "اختياري"
+  ) {
+    if (!Array.isArray(q.choices)) return null;
+    const choices = (q.choices as unknown[])
+      .map((choice) => cleanText(choice, 300))
+      .filter((choice): choice is string => Boolean(choice))
+      .slice(0, 4);
+    if (choices.length < 2) return null;
+
+    const answerRaw = cleanText(q.answer, 300);
+    if (!answerRaw) return null;
+    const norm = (value: string) => value.replace(/\s+/g, " ").trim();
+    let answer = choices.find((choice) => norm(choice) === norm(answerRaw));
+    if (!answer) {
+      const index = Number(answerRaw);
+      if (Number.isInteger(index) && index >= 1 && index <= choices.length) {
+        answer = choices[index - 1];
+      }
+    }
+    if (!answer) return null;
+    return { type: "mcq", question, choices, answer, explanation, points };
+  }
+
+  if (
+    typeRaw === "tf" ||
+    typeRaw === "truefalse" ||
+    typeRaw === "true_false" ||
+    typeRaw === "boolean" ||
+    typeRaw === "صح وخطأ"
+  ) {
+    let answer = "";
+    const value = q.answer;
+    if (typeof value === "boolean") {
+      answer = value ? "صح" : "خطأ";
+    } else {
+      const normalized = normalizeArabic(String(value ?? ""));
+      if (["صح", "صحيح", "صواب", "true", "نعم", "yes"].includes(normalized)) {
+        answer = "صح";
+      } else if (
+        ["خطا", "خاطي", "خطا", "false", "لا", "no", "غير صحيح"].includes(normalized)
+      ) {
+        answer = "خطأ";
+      }
+    }
+    if (!answer) return null;
+    return { type: "tf", question, answer, explanation, points };
+  }
+
+  if (
+    typeRaw === "essay" ||
+    typeRaw === "مقالي" ||
+    typeRaw === "short" ||
+    typeRaw === "short_answer"
+  ) {
+    const answer = cleanText(q.answer, 2000);
+    if (!answer) return null;
+    return { type: "essay", question, answer, explanation, points };
+  }
+
+  return null;
+}
+
+function cleanQuizPayload(raw: unknown): QuizPayload | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const data = raw as Record<string, unknown>;
+  const title = cleanText(data.title, 140);
+  if (!title) return null;
+  const subject = cleanText(data.subject, 80) ?? "";
+  const list = Array.isArray(data.questions) ? (data.questions as unknown[]) : [];
+  const counts: Record<string, number> = { mcq: 0, tf: 0, essay: 0 };
+  const questions: QuizQuestion[] = [];
+
+  for (const item of list) {
+    const question = cleanQuizQuestion(item);
+    if (!question) continue;
+    if (counts[question.type] >= QUIZ_MAX_PER_TYPE) continue;
+    counts[question.type] += 1;
+    questions.push(question);
+    if (questions.length >= QUIZ_MAX_TOTAL) break;
+  }
+
+  if (questions.length === 0) return null;
+  return { title, subject, questions };
+}
+
+function sanitizeQuizBlocks(raw: string): string {
+  if (!raw || !/```(?:ibnfaris-tool|ibn-faris-tool|tool-json)/i.test(raw)) {
+    return raw;
+  }
+
+  const pattern =
+    /```(?:ibnfaris-tool|ibn-faris-tool|tool-json)[ \t]*\r?\n?([\s\S]*?)```/gi;
+  let result = "";
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(raw)) !== null) {
+    result += raw.slice(lastIndex, match.index);
+    let replaced = match[0];
+    try {
+      const action = JSON.parse(match[1].trim()) as {
+        tool?: unknown;
+        data?: unknown;
+      };
+      if (action && action.tool === "quiz") {
+        const cleaned = cleanQuizPayload(action.data ?? action);
+        replaced = cleaned
+          ? "```ibnfaris-tool\n" +
+            JSON.stringify({ tool: "quiz", data: cleaned }) +
+            "\n```"
+          : "";
+      }
+    } catch {
+      // كتلة غير صالحة: تبقى كما هي ليتعامل معها العميل.
+    }
+    result += replaced;
+    lastIndex = match.index + match[0].length;
+  }
+
+  result += raw.slice(lastIndex);
+  return result;
 }
 
 async function sanitizeToolBlocks(
@@ -3979,6 +4139,14 @@ const TOOLS_PROMPT = [
   '{"tool":"study-plan","data":{"plan":"edu","course":"ARAB124"}}',
   '{"tool":"study-plan","data":{"plan":"edu","year":"السنة الدراسية الثانية","semester":"الخريف"}}',
   "قبل إخراج أي سؤال اختيار من متعدد، تحقق أن خيارًا واحدًا فقط صحيح، وأن بقية الخيارات خاطئة فعلًا؛ وإن وجدت خيارين صحيحين فأعد صياغة السؤال.",
+  "- إنشاء اختبار: إذا طلب المستخدم صراحةً إنشاء اختبار أو أسئلة اختبار في موضوع أو مقرر، أصدر أمر quiz. لا تصدره من تلقاء نفسك دون طلب.",
+  "- حدود الاختبار: 3 أسئلة كحد أقصى من كل نوع (اختياري mcq، صح وخطأ tf، مقالي essay)، وبحد أقصى 9 أسئلة إجمالًا. إن طلب المستخدم أقل أو نوعًا واحدًا فالتزم طلبه.",
+  "- أنواع الأسئلة: mcq ومعها choices (من خيارَين إلى أربعة) وanswer نص الخيار الصحيح حرفيًا كما ورد في choices؛ tf وanswer إما «صح» أو «خطأ»؛ essay وanswer الإجابة النموذجية. ولكل سؤال question، ولكل الأسئلة explanation اختياري قصير.",
+  "- اجعل الأسئلة متنوعة، صحيحة يقينًا، وخالية من الغموض، ووزّعها إن طُلب أكثر من نوع.",
+  "- لا تكرر السؤال نفسه، ولا تخلط بين أنواع الأسئلة، ولا تخرج أكثر من 3 من أي نوع.",
+  "- لا تكتب نص الاختبار في الإجابة؛ اكتب جملة قصيرة تقول إن الاختبار جُهّز، وضع بياناته في أمر quiz.",
+  'صيغة أمر الاختبار (مثال):',
+  '{"tool":"quiz","data":{"title":"اختبار قصير في النحو","subject":"النحو","questions":[{"type":"mcq","question":"ما إعراب الفاعل؟","choices":["مرفوع","منصوب","مجرور","مجزوم"],"answer":"مرفوع","explanation":"الفاعل مرفوع دائمًا."},{"type":"tf","question":"المفعول به منصوب.","answer":"صح","explanation":"المفعول به منصوب."},{"type":"essay","question":"اذكر علامات الرفع الأصلية.","answer":"الضمة، والواو، والألف."}]}}',
 ].join("\n");
 
 const WEB_SEARCH_PROMPT = [
@@ -4141,7 +4309,49 @@ Deno.serve(async (request) => {
     action?: unknown;
     capabilities?: unknown;
     code?: unknown;
+    quiz?: unknown;
   } | null;
+
+  if (body?.action === "publish-quiz") {
+    const cleaned = cleanQuizPayload(body?.quiz);
+    if (!cleaned) {
+      return jsonResponse(
+        { ok: false, error: "بيانات الاختبار غير صالحة أو تتجاوز الحدود المسموحة." },
+        400,
+        origin,
+      );
+    }
+
+    try {
+      const { data, error } = await admin
+        .from("ibnfaris_quizzes")
+        .insert({
+          owner_id: user.id,
+          title: cleaned.title,
+          subject: cleaned.subject,
+          quiz: cleaned,
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+      const id = String((data as { id?: string } | null)?.id ?? "");
+      if (!id) throw new Error("missing_quiz_id");
+
+      return jsonResponse(
+        { ok: true, id, path: "/quiz/?id=" + encodeURIComponent(id) },
+        200,
+        origin,
+      );
+    } catch (error) {
+      console.error("ibnfaris_publish_quiz_failed", error);
+      return jsonResponse(
+        { ok: false, error: "تعذّر نشر الاختبار الآن. حاول مرة أخرى." },
+        500,
+        origin,
+      );
+    }
+  }
 
   if (body?.action === "quota") {
     try {
@@ -4995,6 +5205,7 @@ Deno.serve(async (request) => {
               page,
               requestSiteUrl,
             );
+            sanitized = sanitizeQuizBlocks(sanitized);
           } catch (error) {
             console.error("tool_sanitize_failed", error);
           }

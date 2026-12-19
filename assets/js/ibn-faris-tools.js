@@ -49,6 +49,13 @@
       icon:
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-1.5z"></path><path d="M8 7h7"></path><path d="M8 11h7"></path><path d="M8 15h4"></path></svg>',
     },
+    quiz: {
+      name: "اختبار تفاعلي",
+      short: "الاختبار",
+      path: BASE + "quiz/",
+      icon:
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8a2 2 0 0 1 2 2v14H6V6a2 2 0 0 1 2-2z"></path><path d="M9.5 3h5v3h-5z"></path><path d="M9 10.5l1.8 1.8 3.4-3.4"></path><path d="M9 16h6"></path></svg>',
+    },
   };
 
   var TAWTHEEQ_TYPES = {
@@ -262,6 +269,91 @@
     };
   }
 
+  var QUIZ_MAX_PER_TYPE = 3;
+  var QUIZ_MAX_TOTAL = 9;
+
+  function normalizeQuizQuestion(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var type = text(raw.type, 20).toLowerCase();
+    var question = text(raw.question, 1200);
+    if (!question) return null;
+    var explanation = text(raw.explanation, 800);
+    var points = Number(raw.points) === 2 ? 2 : 1;
+
+    if (type === "mcq" || type === "choice" || type === "multiple") {
+      if (!Array.isArray(raw.choices)) return null;
+      var choices = raw.choices
+        .map(function (choice) { return text(choice, 300); })
+        .filter(Boolean)
+        .slice(0, 4);
+      if (choices.length < 2) return null;
+      var wanted = text(raw.answer, 300);
+      if (!wanted) return null;
+      var norm = function (value) { return value.replace(/\s+/g, " ").trim(); };
+      var answer = null;
+      choices.forEach(function (choice) {
+        if (!answer && norm(choice) === norm(wanted)) answer = choice;
+      });
+      if (!answer) {
+        var index = Number(wanted);
+        if (Math.floor(index) === index && index >= 1 && index <= choices.length) {
+          answer = choices[index - 1];
+        }
+      }
+      if (!answer) return null;
+      var mcq = { type: "mcq", question: question, choices: choices, answer: answer, points: points };
+      if (explanation) mcq.explanation = explanation;
+      return mcq;
+    }
+
+    if (type === "tf" || type === "truefalse" || type === "true_false" || type === "boolean") {
+      var answerText = "";
+      if (raw.answer === true) answerText = "صح";
+      else if (raw.answer === false) answerText = "خطأ";
+      else {
+        var value = String(raw.answer == null ? "" : raw.answer).trim().toLowerCase();
+        if (["صح", "صحيح", "صواب", "true", "نعم", "yes"].indexOf(value) !== -1) answerText = "صح";
+        else if (["خطأ", "خطا", "خاطئ", "false", "لا", "no"].indexOf(value) !== -1) answerText = "خطأ";
+      }
+      if (!answerText) return null;
+      var tf = { type: "tf", question: question, answer: answerText, points: points };
+      if (explanation) tf.explanation = explanation;
+      return tf;
+    }
+
+    if (type === "essay" || type === "short" || type === "short_answer") {
+      var model = text(raw.answer, 2000);
+      if (!model) return null;
+      var essay = { type: "essay", question: question, answer: model, points: points };
+      if (explanation) essay.explanation = explanation;
+      return essay;
+    }
+
+    return null;
+  }
+
+  function normalizeQuiz(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var title = text(raw.title, 140);
+    if (!title) return null;
+    var subject = text(raw.subject, 80) || "";
+    var list = Array.isArray(raw.questions) ? raw.questions : [];
+    var counts = { mcq: 0, tf: 0, essay: 0 };
+    var questions = [];
+
+    list.forEach(function (item) {
+      if (questions.length >= QUIZ_MAX_TOTAL) return;
+      var question = normalizeQuizQuestion(item);
+      if (!question) return;
+      if (counts[question.type] >= QUIZ_MAX_PER_TYPE) return;
+      counts[question.type] += 1;
+      questions.push(question);
+    });
+
+    if (questions.length === 0) return null;
+    return { title: title, subject: subject, questions: questions };
+  }
+
   function normalize(action) {
     if (!action || typeof action !== "object") return null;
 
@@ -273,6 +365,7 @@
     else if (tool === "tawtheeq") data = normalizeTawtheeq(action.data);
     else if (tool === "wheel") data = normalizeWheel(action.data);
     else if (tool === "study-plan") data = normalizeStudyPlan(action.data);
+    else if (tool === "quiz") data = normalizeQuiz(action.data);
 
     if (!data) return null;
 
@@ -384,6 +477,16 @@
       if (data.course) lines.push(data.course);
       if (data.year) lines.push(data.year.replace("السنة الدراسية", "السنة"));
       if (data.semester) lines.push(data.semester);
+    } else if (action.tool === "quiz") {
+      var counts = { mcq: 0, tf: 0, essay: 0 };
+      data.questions.forEach(function (question) { counts[question.type] += 1; });
+      lines.push(data.title);
+      if (data.subject) lines.push(data.subject);
+      var parts = [];
+      if (counts.mcq) parts.push(counts.mcq + " اختيار من متعدد");
+      if (counts.tf) parts.push(counts.tf + " صح وخطأ");
+      if (counts.essay) parts.push(counts.essay + " مقالي");
+      if (parts.length) lines.push(parts.join(" · "));
     }
 
     return { lines: lines, result: result, note: note };
@@ -577,9 +680,149 @@
     }, 260);
   }
 
+  function publishQuiz(quiz) {
+    var config = window.IBNAFARIS_CONFIG || {};
+    var base = String(config.supabaseUrl || "").replace(/\/$/, "");
+    var key = String(config.supabaseAnonKey || "");
+    var auth = window.RawafidAuth || null;
+    var token = auth && typeof auth.getAccessToken === "function" ? auth.getAccessToken() : null;
+
+    if (!base || !key) return Promise.reject(new Error("config"));
+    if (!token) return Promise.reject(new Error("auth"));
+
+    return fetch(base + "/functions/v1/" + (config.functionName || "ibn-faris-chat"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: key,
+        Authorization: "Bearer " + token,
+      },
+      body: JSON.stringify({ action: "publish-quiz", quiz: quiz }),
+    }).then(function (response) {
+      return response.json().catch(function () { return null; }).then(function (data) {
+        if (!response.ok || !data || !data.ok) {
+          throw new Error((data && data.error) || "publish_failed");
+        }
+        return data;
+      });
+    });
+  }
+
+  function createQuizCard(normalized) {
+    var info = TOOLS.quiz;
+    var details = summary(normalized);
+    var base = (window.location.origin || "") + BASE;
+    var card = document.createElement("div");
+    card.className = "if-tool-card";
+    card.setAttribute("dir", "rtl");
+    card.setAttribute("data-tool", "quiz");
+
+    var head = document.createElement("div");
+    head.className = "if-tool-head";
+    var icon = document.createElement("span");
+    icon.className = "if-tool-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = info.icon;
+    var heads = document.createElement("div");
+    heads.className = "if-tool-heads";
+    var label = document.createElement("span");
+    label.className = "if-tool-label";
+    label.textContent = "اختبار جاهز";
+    var title = document.createElement("strong");
+    title.className = "if-tool-title";
+    title.textContent = info.name;
+    heads.appendChild(label);
+    heads.appendChild(title);
+    head.appendChild(icon);
+    head.appendChild(heads);
+
+    var body = document.createElement("div");
+    body.className = "if-tool-body";
+    if (details.lines.length > 0) {
+      var meta = document.createElement("p");
+      meta.className = "if-tool-meta";
+      meta.textContent = details.lines.join(" · ");
+      body.appendChild(meta);
+    }
+    var note = document.createElement("p");
+    note.className = "if-tool-note";
+    note.textContent = "شاركه مع أصدقائك برابط خاص لا يظهر في محركات البحث.";
+    body.appendChild(note);
+
+    var actions = document.createElement("div");
+    actions.className = "if-tool-actions";
+
+    var publish = document.createElement("button");
+    publish.type = "button";
+    publish.className = "if-tool-button";
+    publish.textContent = "انشر الاختبار وشارك الرابط";
+    actions.appendChild(publish);
+
+    function showLink(url) {
+      actions.innerHTML = "";
+      var open = document.createElement("a");
+      open.className = "if-tool-button";
+      open.href = url;
+      open.target = "_blank";
+      open.rel = "noopener";
+      open.textContent = "افتح الاختبار";
+      actions.appendChild(open);
+
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "if-tool-button";
+      copy.textContent = "انسخ الرابط";
+      copy.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            copy.textContent = "تم النسخ";
+            showToast("نُسخ رابط الاختبار.");
+          }, function () { showToast("انسخ الرابط يدويًا: " + url); });
+        } else {
+          showToast("انسخ الرابط يدويًا: " + url);
+        }
+      });
+      actions.appendChild(copy);
+
+      if (navigator.share) {
+        var share = document.createElement("button");
+        share.type = "button";
+        share.className = "if-tool-button";
+        share.textContent = "شارك";
+        share.addEventListener("click", function () {
+          navigator.share({ title: normalized.data.title, url: url }).catch(function () {});
+        });
+        actions.appendChild(share);
+      }
+    }
+
+    publish.addEventListener("click", function () {
+      publish.disabled = true;
+      publish.textContent = "جارٍ النشر…";
+      publishQuiz(normalized.data).then(function (data) {
+        var url = base + String(data.path || ("/quiz/?id=" + data.id)).replace(/^\//, "");
+        showLink(url);
+        showToast("نُشر الاختبار. شارك الرابط مع من تشاء.");
+      }).catch(function (error) {
+        publish.disabled = false;
+        publish.textContent = "انشر الاختبار وشارك الرابط";
+        var reason = error && error.message;
+        if (reason === "auth") showToast("سجّل الدخول بحساب Google أولاً لنشر الاختبار.");
+        else showToast("تعذّر نشر الاختبار. حاول مرة أخرى.");
+      });
+    });
+
+    card.appendChild(head);
+    card.appendChild(body);
+    card.appendChild(actions);
+    return card;
+  }
+
   function createCard(action) {
     var normalized = normalize(action);
     if (!normalized) return null;
+
+    if (normalized.tool === "quiz") return createQuizCard(normalized);
 
     var info = TOOLS[normalized.tool];
     var details = summary(normalized);
