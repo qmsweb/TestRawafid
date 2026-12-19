@@ -1458,25 +1458,42 @@ async function buildStudyPlanPrompt(
   if (!STUDY_PLAN_ENABLED) return null;
 
   const normalizedQuestion = normalizeArabic(question);
-  const hasPlanIntent =
+  const broadPlanIntent = PLAN_INTENT_PATTERN.test(normalizedQuestion);
+  const explicitPlanIntent =
     page?.type === "study-plan" ||
     Boolean(page?.plan) ||
     COURSE_CODE_PATTERN.test(question) ||
-    (PLAN_INTENT_PATTERN.test(normalizedQuestion) &&
-      PLAN_EXPLICIT_PATTERN.test(normalizedQuestion));
-
-  if (!hasPlanIntent) return null;
+    (broadPlanIntent && PLAN_EXPLICIT_PATTERN.test(normalizedQuestion));
+  const gpaIntent = isGpaIntent(question);
+  let hasPlanIntent = explicitPlanIntent || gpaIntent;
 
   const term = detectStudyTerm(question);
   const preferred = detectPlanIds(question, page);
   const ids = preferred.length > 0 ? preferred : [...PLAN_IDS];
-  const loaded = (
-    await Promise.all(ids.map((id) => loadStudyPlan(id, siteUrl)))
-  ).filter((plan): plan is StudyPlan => Boolean(plan));
+  let loaded: StudyPlan[] = [];
+  let mentioned: Array<{ plan: StudyPlan; course: PlanCourse }> = [];
+
+  if (!hasPlanIntent && broadPlanIntent) {
+    loaded = (
+      await Promise.all(ids.map((id) => loadStudyPlan(id, siteUrl)))
+    ).filter((plan): plan is StudyPlan => Boolean(plan));
+    mentioned = findMentionedPlanCourses(question, loaded);
+    if (mentioned.length > 0) hasPlanIntent = true;
+  }
+
+  if (!hasPlanIntent) return null;
+
+  if (loaded.length === 0) {
+    loaded = (
+      await Promise.all(ids.map((id) => loadStudyPlan(id, siteUrl)))
+    ).filter((plan): plan is StudyPlan => Boolean(plan));
+  }
 
   if (loaded.length === 0) return null;
 
-  const mentioned = findMentionedPlanCourses(question, loaded);
+  if (mentioned.length === 0) {
+    mentioned = findMentionedPlanCourses(question, loaded);
+  }
   const mentionedPlanIds = new Set(mentioned.map((item) => item.plan.id));
   let targetPlans = loaded;
 
