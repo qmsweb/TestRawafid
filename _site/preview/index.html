@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>روافد — تصميم مقترح</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="description" content="تصميم مقترح لواجهة روافد: أسرع، أخفّ، وأهدأ.">
+<meta name="theme-color" content="#1a2ac6">
+
+<link rel="preload" href="/fonts/thmanyahsans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/thmanyahsans-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/thmanyahseriftext-Black.woff2" as="font" type="font/woff2" crossorigin>
+
+<style>
+@font-face{font-family:"Thmanyah Sans";src:url("/fonts/thmanyahsans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("/fonts/thmanyahsans-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("/fonts/thmanyahsans-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Thmanyah Serif Text";src:url("/fonts/thmanyahseriftext-Black.woff2") format("woff2");font-weight:900;font-display:swap}
+
+:root{
+  --blue:#1a2ac6; --blue-dark:#14209e; --blue-soft:#eff1ff;
+  --gold:#8a6e4b; --gold-soft:#f4efe7;
+  --bg:#f4f6fb; --surface:#fff; --text:#1e2033; --muted:#6a6f87;
+  --border:#e4e7f2; --shadow:0 1px 2px rgba(20,25,60,.04),0 8px 24px rgba(20,25,60,.05);
+  --r:18px; --r-sm:12px;
+  --font:"Thmanyah Sans",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  --serif:"Thmanyah Serif Text","Thmanyah Sans",serif;
+  --tabbar:64px;
+}
+[data-theme="dark"]{
+  --blue:#8f9bff; --blue-dark:#aab4ff; --blue-soft:#23264a;
+  --gold:#d2b48c; --gold-soft:#2a241c;
+  --bg:#101116; --surface:#191b22; --text:#e8e9f2; --muted:#9aa0b8;
+  --border:#262a36; --shadow:none;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--text);
+  line-height:1.6; -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(var(--tabbar) + env(safe-area-inset-bottom) + 12px);
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* ===== ترويسة ===== */
+.top{
+  position:sticky;top:0;z-index:50;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent);
+}
+.top-in{display:flex;align-items:center;gap:8px;height:56px}
+.brand{display:flex;align-items:center;gap:8px;margin-inline-end:auto}
+.brand-mark{width:30px;height:30px;color:var(--blue)}
+.brand-name{font-family:var(--serif);font-size:26px;line-height:1;padding-bottom:.12em;letter-spacing:-.5px}
+.icon-btn{
+  width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--text);
+  transition:background .15s ease;
+}
+.icon-btn:hover{background:var(--blue-soft)}
+.icon-btn svg{width:21px;height:21px}
+.top-link{display:none;font-size:14px;font-weight:500;color:var(--muted);padding:8px 12px;border-radius:10px}
+.top-link:hover{color:var(--blue);background:var(--blue-soft)}
+.top-link.on{color:var(--blue);font-weight:700}
+@media(min-width:760px){.top-link{display:inline-block}.top-in{height:64px}}
+
+/* ===== البطل ===== */
+.hero{
+  position:relative;overflow:hidden;margin-top:18px;border-radius:24px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-dark) 70%,#0d1670);
+  color:#fff;padding:28px 22px 22px;isolation:isolate;
+}
+[data-theme="dark"] .hero{background:linear-gradient(135deg,#232a6b,#151935 75%,#0c0f26);color:#fff}
+.hero::after{
+  content:"";position:absolute;inset:auto -60px -110px auto;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.14),transparent 65%);z-index:-1;
+}
+.hero::before{
+  content:"";position:absolute;top:-70px;left:-50px;width:200px;height:200px;border-radius:50%;
+  border:34px solid rgba(255,255,255,.06);z-index:-1;
+}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;letter-spacing:.2px;color:#cfd4ff;margin-bottom:10px}
+.hero h1{
+  font-family:var(--serif);font-weight:900;font-size:clamp(1.9rem,6vw,3.2rem);
+  line-height:1.3;padding-bottom:.35em;max-width:14em;
+}
+.hero p{color:#dfe3ff;font-size:15px;max-width:30em;margin-top:-.6em}
+.hero-grid{display:block}
+.hero-ask{
+  display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  border-radius:20px;padding:18px;backdrop-filter:blur(6px);
+}
+.hero-ask-label{font-size:12.5px;color:#cfd4ff;margin-bottom:10px}
+.hero-ask-box{
+  display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:12px 14px;
+  color:#6a6f87;font-size:13.5px;
+}
+.hero-ask-box svg{width:18px;height:18px;color:#1a2ac6;flex:0 0 auto}
+.hero-ask-sugs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hero-ask-sugs span{font-size:11.5px;color:#e4e7ff;background:rgba(255,255,255,.1);padding:6px 11px;border-radius:999px}
+@media(min-width:900px){
+  .hero-grid{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:32px}
+  .hero-ask{display:block}
+}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;
+  font-weight:700;font-size:14px;transition:transform .15s ease,background .15s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn-light{background:#fff;color:#18207a}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.btn svg{width:18px;height:18px}
+
+/* ===== ابن فارس ===== */
+.if{
+  display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 16px;border-radius:var(--r);
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);
+  transition:border-color .2s ease,transform .2s ease;
+}
+.if:hover{border-color:var(--gold)}
+.if-avatar{
+  width:48px;height:48px;flex:0 0 auto;display:grid;place-items:center;border-radius:14px;
+  background:var(--gold-soft);color:var(--gold);font-family:var(--serif);font-size:22px;
+}
+.if-body{min-width:0;flex:1}
+.if-sub{font-size:11.5px;color:var(--gold);font-weight:500}
+.if-name{font-family:var(--serif);font-size:20px;line-height:1.4;padding-bottom:.1em}
+.if-go{
+  width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;
+  background:var(--gold);color:#fff;
+}
+.if-go svg{width:18px;height:18px}
+
+/* ===== أقسام ===== */
+.sec{margin-top:30px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sec-title{font-family:var(--serif);font-size:22px;font-weight:900;line-height:1.4;padding-bottom:.25em}
+.sec-more{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--blue)}
+.sec-more svg{width:15px;height:15px}
+
+/* الأدوات */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:700px){.tools{grid-template-columns:repeat(6,1fr)}}
+.tool{
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;text-align:center;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  transition:border-color .2s ease,transform .2s ease,background .2s ease;
+}
+.tool:hover{border-color:var(--blue);transform:translateY(-2px)}
+.tool-ic{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:var(--blue-soft);color:var(--blue)}
+.tool-ic svg{width:22px;height:22px}
+.tool-name{font-size:12.5px;font-weight:500}
+
+/* المقررات */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);font-size:13px;font-weight:500;color:var(--muted);transition:all .15s ease;
+}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+[data-theme="dark"] .chip[aria-pressed="true"]{color:#101116}
+.courses{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:700px){.courses{grid-template-columns:1fr 1fr}}
+.course{
+  display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r);background:var(--surface);
+  border:1px solid var(--border);box-shadow:var(--shadow);transition:border-color .2s ease,transform .2s ease;
+}
+.course:hover{border-color:var(--blue);transform:translateY(-2px)}
+.course-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.course-code{
+  font-size:11.5px;font-weight:700;letter-spacing:.4px;color:var(--blue);background:var(--blue-soft);
+  padding:4px 9px;border-radius:8px;font-family:var(--font);
+}
+.course-ic{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--bg);color:var(--muted)}
+.course-ic svg{width:18px;height:18px}
+.course h3{font-size:16px;font-weight:700;line-height:1.5}
+.course-meta{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.course-meta span{display:inline-flex;align-items:center;gap:5px}
+.course-meta svg{width:14px;height:14px}
+
+/* المدونة */
+.posts{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.posts{grid-template-columns:repeat(3,1fr)}}
+.post{
+  display:flex;flex-direction:column;overflow:hidden;border-radius:var(--r);background:var(--surface);
+  border:1px solid var(--border);transition:border-color .2s ease,transform .2s ease;
+}
+.post:hover{border-color:var(--blue);transform:translateY(-2px)}
+.post-cover{height:96px;background:linear-gradient(135deg,var(--blue-soft),var(--gold-soft));display:grid;place-items:center;color:var(--blue)}
+.post-cover svg{width:34px;height:34px;opacity:.55}
+.post-body{padding:14px 16px 16px}
+.post h3{font-size:14.5px;font-weight:700;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post-meta{margin-top:8px;font-size:12px;color:var(--muted)}
+
+/* التذييل */
+.foot{margin:36px 0 10px;text-align:center;font-size:12px;color:var(--muted)}
+.foot a{color:var(--blue);font-weight:500}
+
+/* شريط سفلي */
+.tabbar{
+  position:fixed;inset:auto 0 0 0;z-index:60;display:flex;
+  height:calc(var(--tabbar) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted);min-height:44px}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--blue);font-weight:700}
+
+@media(min-width:900px){
+  .hero{padding:44px 40px 36px}
+  .if{margin-top:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/" aria-label="روافد">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M16 3l2.6 7.2L26 13l-7.4 2.8L16 23l-2.6-7.2L6 13l7.4-2.8L16 3z" fill="currentColor"/>
+        <path d="M16 23v6M8 26c3 2.5 5.5 3.5 8 3.5S21 28.5 24 26" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">روافد</span>
+    </a>
+    <a class="top-link on" href="/">الرئيسة</a>
+    <a class="top-link" href="/ibn-faris/">ابن فارس</a>
+    <a class="top-link" href="/tools/">الأدوات</a>
+    <a class="top-link" href="/blog">المدونة</a>
+    <button class="icon-btn" aria-label="بحث">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </button>
+    <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الليلي">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero-grid">
+    <div>
+    <span class="hero-eyebrow">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2z"/></svg>
+      منصة روافد التعليمية
+    </span>
+    <h1>كل ما تحتاجه لدراستك،<br>في مكان واحد.</h1>
+    <p>مقررات وأدوات ومدونة لطلبة اللغة العربية في جامعة الشرقية — بلا تعقيد، وبسرعة تفتح معك.</p>
+    <div class="hero-actions">
+      <a class="btn btn-light" href="/tools/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        الأدوات
+      </a>
+      <a class="btn btn-ghost" href="/blog">
+        المدونة
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 6l-6 6 6 6"/></svg>
+      </a>
+    </div>
+    </div>
+    <a class="hero-ask" href="/ibn-faris/" aria-label="اسأل ابن فارس">
+      <div class="hero-ask-label">مساعدك الدراسي بالذكاء الاصطناعي</div>
+      <div class="hero-ask-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        اسأل ابن فارس عن أي شيء...
+      </div>
+      <div class="hero-ask-sugs">
+        <span>اشرح لي قصيدة</span>
+        <span>لخّص محاضرة</span>
+        <span>أعرِب بيتًا</span>
+      </div>
+    </a>
+    </div>
+  </section>
+
+  <a class="if" href="/ibn-faris/">
+    <span class="if-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l2.2 6L20 11l-5.8 2L12 19l-2.2-6L4 11l5.8-2L12 3z"/></svg></span>
+    <span class="if-body">
+      <span class="if-sub">روافد تقدّم خدمة الذكاء الاصطناعي</span>
+      <span class="if-name">ابن فارس</span>
+    </span>
+    <span class="if-go" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 6l-6 6 6 6"/></svg>
+    </span>
+  </a>
+
+  <section class="sec" aria-labelledby="tools-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="tools-title">الأدوات</h2>
+      <a class="sec-more" href="/tools/">الكل <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 6l-6 6 6 6"/></svg></a>
+    </div>
+    <div class="tools">
+      <a class="tool" href="/tools/gpa">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 20h18M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/></svg></span>
+        <span class="tool-name">حاسبة المعدل</span>
+      </a>
+      <a class="tool" href="/tools/calendar">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+        <span class="tool-name">التقويم الأكاديمي</span>
+      </a>
+      <a class="tool" href="/tools/study-plan">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2V5z"/><path d="M8 7h7M8 11h7"/></svg></span>
+        <span class="tool-name">الخطة الدراسية</span>
+      </a>
+      <a class="tool" href="/tools/tawtheeq-tool">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
+        <span class="tool-name">توثيق المراجع</span>
+      </a>
+      <a class="tool" href="/tools/wheel">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 4M12 12L5.5 16"/></svg></span>
+        <span class="tool-name">العجلة الدوارة</span>
+      </a>
+      <a class="tool" href="/tools/qr-maker">
+        <span class="tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20v.5"/></svg></span>
+        <span class="tool-name">صانع QR</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="courses-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="courses-title">المقررات</h2>
+      <a class="sec-more" href="/">الكل <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 6l-6 6 6 6"/></svg></a>
+    </div>
+    <div class="chips" role="group" aria-label="تصفية المقررات">
+      <button class="chip" aria-pressed="true" data-f="all">الكل</button>
+      <button class="chip" aria-pressed="false" data-f="lang">اللغة العربية</button>
+      <button class="chip" aria-pressed="false" data-f="edu">التربية</button>
+      <button class="chip" aria-pressed="false" data-f="islamic">الثقافة الإسلامية</button>
+    </div>
+    <div class="courses" id="courses">
+      <a class="course" data-cat="lang" href="#">
+        <div class="course-top">
+          <span class="course-code">ARAB313</span>
+          <span class="course-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2V5z"/><path d="M8 7h7M8 11h5"/></svg></span>
+        </div>
+        <h3>الأدب العماني</h3>
+        <div class="course-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16v13H4zM8 4v4M16 4v4"/></svg> محاضرات وملخصات</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg> 12 ملفًا</span>
+        </div>
+      </a>
+      <a class="course" data-cat="edu" href="#">
+        <div class="course-top">
+          <span class="course-code">EDUC310</span>
+          <span class="course-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 12v5c3 2 7 2 10 0v-5"/></svg></span>
+        </div>
+        <h3>طرق تدريس اللغة العربية</h3>
+        <div class="course-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16v13H4zM8 4v4M16 4v4"/></svg> محاضرات وملخصات</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg> 9 ملفات</span>
+        </div>
+      </a>
+      <a class="course" data-cat="lang" href="#">
+        <div class="course-top">
+          <span class="course-code">ARAB214</span>
+          <span class="course-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2V5z"/><path d="M8 7h7M8 11h5"/></svg></span>
+        </div>
+        <h3>النحو التطبيقي</h3>
+        <div class="course-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16v13H4zM8 4v4M16 4v4"/></svg> محاضرات وملخصات</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg> 15 ملفًا</span>
+        </div>
+      </a>
+      <a class="course" data-cat="islamic" href="#">
+        <div class="course-top">
+          <span class="course-code">ISLM101</span>
+          <span class="course-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M5 8h14M7 21h10"/></svg></span>
+        </div>
+        <h3>الثقافة الإسلامية</h3>
+        <div class="course-meta">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16v13H4zM8 4v4M16 4v4"/></svg> محاضرات وملخصات</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/></svg> 6 ملفات</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="blog-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="blog-title">المدونة</h2>
+      <a class="sec-more" href="/blog">الكل <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 6l-6 6 6 6"/></svg></a>
+    </div>
+    <div class="posts">
+      <a class="post" href="#">
+        <span class="post-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2V5z"/><path d="M8 7h7M8 11h5"/></svg></span>
+        <span class="post-body">
+          <h3>كيف تُعدّ خطة درس ناجحة في اللغة العربية؟</h3>
+          <span class="post-meta">ديسمبر 2026 · 5 دقائق قراءة</span>
+        </span>
+      </a>
+      <a class="post" href="#">
+        <span class="post-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 19V5a2 2 0 012-2h12v14H6a2 2 0 00-2 2z"/><path d="M8 7h7M8 11h5"/></svg></span>
+        <span class="post-body">
+          <h3>دليلك إلى توثيق المراجع الأكاديمية</h3>
+          <span class="post-meta">نوفمبر 2026 · 4 دقائق قراءة</span>
+        </span>
+      </a>
+      <a class="post" href="#">
+        <span class="post-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg></span>
+        <span class="post-body">
+          <h3>ابن فارس: مساعدك في البحث والكتابة</h3>
+          <span class="post-meta">أكتوبر 2026 · 6 دقائق قراءة</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <p class="foot">تصميم مقترح لـ<a href="/">روافد</a> · جميع الحقوق محفوظة</p>
+</main>
+
+<nav class="tabbar" aria-label="التنقل الرئيس">
+  <a class="tab on" href="/" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+    الرئيسة
+  </a>
+  <a class="tab" href="/ibn-faris/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l2.2 6L20 11l-5.8 2L12 19l-2.2-6L4 11l5.8-2L12 3z"/></svg>
+    ابن فارس
+  </a>
+  <a class="tab" href="/tools/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 7l3 3M5 19l9-9 3 3-9 9H5v-3z"/><path d="M14 7l2-2 3 3-2 2"/></svg>
+    الأدوات
+  </a>
+  <a class="tab" href="/account/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+    حسابي
+  </a>
+</nav>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var saved=localStorage.getItem('rawafed-theme');
+  if(saved==='dark') root.setAttribute('data-theme','dark');
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var d=root.getAttribute('data-theme')==='dark';
+    root.setAttribute('data-theme',d?'light':'dark');
+    localStorage.setItem('rawafed-theme',d?'light':'dark');
+  });
+  var chips=document.querySelectorAll('.chip');
+  var cards=document.querySelectorAll('.course');
+  chips.forEach(function(c){c.addEventListener('click',function(){
+    chips.forEach(function(x){x.setAttribute('aria-pressed','false')});
+    c.setAttribute('aria-pressed','true');
+    var f=c.dataset.f;
+    cards.forEach(function(k){k.style.display=(f==='all'||k.dataset.cat===f)?'':'none'});
+  })});
+})();
+</script>
+</body>
+</html>
