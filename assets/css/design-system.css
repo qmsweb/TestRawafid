@@ -301,6 +301,21 @@ ol {
   display: none;
 }
 
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* شارة اليوم العالمي للغة العربية — بجانب الشعار */
+.logo-badge {
+  height: 46px;
+  width: auto;
+  display: block;
+}
+
 /* ------------------------------------------------------------
    5ب. الترويسة الزرقاء في الوضع النهاري
    ------------------------------------------------------------ */
@@ -620,6 +635,14 @@ html:not([data-theme="dark"]) .menu-toggle[aria-expanded="true"] {
     height: 30px;
   }
 
+  .logo-badge {
+    height: 38px;
+  }
+
+  .nav-brand {
+    gap: var(--space-xs);
+  }
+
   .menu-toggle {
     display: flex;
   }
@@ -798,20 +821,5 @@ html:not([data-theme="dark"]) .menu-toggle[aria-expanded="true"] {
 
   .page-main {
     min-height: auto;
-  }
-}
-
-/* ------------------------------------------------------------
-   9. إخفاء قائمة التنقل العلوية (الشريط السفلي يتولى التنقل)
-   ------------------------------------------------------------ */
-.nav-links,
-.menu-toggle,
-.nav-overlay {
-  display: none !important;
-}
-
-@media (max-width: 768px) {
-  .nav-actions .theme-toggle {
-    display: flex;
   }
 }
