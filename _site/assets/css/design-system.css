@@ -301,6 +301,21 @@ ol {
   display: none;
 }
 
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* شارة اليوم العالمي للغة العربية — بجانب الشعار */
+.logo-badge {
+  height: 46px;
+  width: auto;
+  display: block;
+}
+
 /* ------------------------------------------------------------
    5ب. الترويسة الزرقاء في الوضع النهاري
    ------------------------------------------------------------ */
@@ -620,6 +635,14 @@ html:not([data-theme="dark"]) .menu-toggle[aria-expanded="true"] {
     height: 30px;
   }
 
+  .logo-badge {
+    height: 38px;
+  }
+
+  .nav-brand {
+    gap: var(--space-xs);
+  }
+
   .menu-toggle {
     display: flex;
   }
@@ -802,16 +825,170 @@ html:not([data-theme="dark"]) .menu-toggle[aria-expanded="true"] {
 }
 
 /* ------------------------------------------------------------
-   9. إخفاء قائمة التنقل العلوية (الشريط السفلي يتولى التنقل)
+   9. تحسينات تجربة الهاتف (Mobile UX) — الأساسات والأداء
+   لا تستخدم ألوانًا مباشرة هنا؛ اعتمد متغيرات النظام فقط.
    ------------------------------------------------------------ */
-.nav-links,
-.menu-toggle,
-.nav-overlay {
-  display: none !important;
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+body {
+  width: 100%;
+}
+
+/* أهداف لمس مريحة (44×44px) للأزرار الأيقونية وأزرار الهيدر
+   وأشرطة الأدوات وصفوف الأكورديون */
+.icon-btn,
+.menu-toggle,
+.theme-toggle,
+.theme-toggle-mobile,
+.nav-actions > a,
+.nav-actions > button,
+.nav-links a,
+.btn,
+.whatsapp-btn,
+.filter-chip,
+.filter-tab,
+.filter-item,
+.segmented-control button,
+.control-btn,
+.action-btn,
+.folder-header,
+.accordion-header,
+[role="button"],
+summary {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* لمسة سريعة + منع تأخير النقر المزدوج على العناصر التفاعلية */
+a,
+button,
+[role="button"],
+input[type="submit"],
+input[type="button"],
+.btn,
+.icon-btn,
+.menu-toggle,
+.filter-chip,
+.filter-tab,
+.folder-header,
+summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none) {
+  a:active,
+  button:active,
+  [role="button"]:active {
+    opacity: 0.82;
+  }
+
+  .btn:active,
+  .icon-btn:active,
+  .menu-toggle:active,
+  .filter-chip:active,
+  .filter-tab:active,
+  .folder-header:active,
+  summary:active {
+    transform: scale(0.97);
+  }
+}
+
+/* منع تكبير iOS التلقائي في الحقول (الحد الأدنى 16px للخط) */
 @media (max-width: 768px) {
-  .nav-actions .theme-toggle {
-    display: flex;
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+}
+
+/* تدرّج سائل للعناوين على الشاشات الصغيرة فقط،
+   دون تصغير نص المحتوى أو الحيّات عن 16px */
+@media (max-width: 640px) {
+  h1,
+  .page-title {
+    font-size: clamp(1.5rem, 6.5vw, 2rem);
+    line-height: 1.35;
+  }
+
+  h2,
+  .section-title {
+    font-size: clamp(1.25rem, 5vw, 1.5rem);
+    line-height: 1.4;
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 4.5vw, 1.25rem);
+    line-height: 1.45;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: clamp(1rem, 4vw, 1.125rem);
+  }
+}
+
+/* الجداول الطويلة قابلة للتمرير الأفقي على الهاتف */
+@media (max-width: 767.98px) {
+  .page-content table,
+  .entry-content table,
+  .post-content table,
+  .article-content table,
+  .content-container table,
+  .card table,
+  .table-wrapper table,
+  .cal-grid-table,
+  .schedule-table,
+  .result-table,
+  .quiz-info-table,
+  .answer-key-table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* احترام المنطقة الآمنة السفلية لأي شريط سفلي ثابت */
+body .if-bar {
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+body .floating-btns,
+body #copy-toast {
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+body .bg-bottombar {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* إيقاف الحركات لمن يفضّل تقليل الحركة */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -4,7 +4,7 @@
   <link rel="stylesheet" href="{{ '/fonts/fonts.css' | relative_url }}" />
   <link rel="stylesheet" href="{{ '/assets/css/design-system.css' | relative_url }}" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>{{ page.title | default: "روافد" }}</title>
 
   <link rel="icon" href="{{ '/images/favicon.png' | relative_url }}" type="image/jpg">
@@ -516,7 +516,7 @@
             const imgSrc = item.image_url.startsWith('http') || item.image_url.startsWith('/')
                 ? item.image_url
                 : new URL(item.image_url, window.location.href).href;
-            mediaHTML = `<div class="image-wrapper"><img src="${imgSrc}" alt="${item.title}"></div>`;
+            mediaHTML = `<div class="image-wrapper"><img src="${imgSrc}" alt="${item.title}" loading="lazy" decoding="async"></div>`;
         }
 
         let formattedDescription = item.description || '';

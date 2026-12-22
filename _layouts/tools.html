@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>{{ page.title | default: "روافد - الأدوات" }}</title>
 
   <link rel="stylesheet" href="{{ '/fonts/fonts.css' | relative_url }}" />
@@ -153,7 +153,7 @@
           <div class="tools-grid">
             {% for project in site.data.tools.projects %}
               <a class="tool-card {{ project.style }}" href="{{ project.url }}" target="_blank" rel="noopener">
-                <div class="tool-card-icon"><img src="{{ project.image }}" alt=""></div>
+                <div class="tool-card-icon"><img src="{{ project.image }}" alt="" loading="lazy" decoding="async"></div>
                 <div class="tool-card-name">{{ project.name }}</div>
               </a>
             {% endfor %}

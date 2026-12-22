@@ -1,934 +1,824 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14110D">
-  <title>معرض المنهج التاريخي | محطات في النقد الأدبي</title>
-  <meta name="description" content="صفحة تفاعلية عن المنهج التاريخي في النقد الأدبي: ثلاثية تين، ورواد المنهج، وتطبيق على قراءة عباس محمود العقاد لشعر محمود صفوت الساعاتي، مع مختبر تصنيف واختبار.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="theme-color" content="#F4EEE1">
+  <title>المنهج التاريخي | دفتر المنهج — ARAB417</title>
+  <meta name="description" content="بحث تطبيقي في المنهج التاريخي للنقد الأدبي: ثلاثية تين، والنشأة، والإجراءات، والرواد العرب، وتطبيق العقاد على الساعاتي، وورقة تحقق على بيت جاهلي، مع مختبر واختبار.">
   <link rel="stylesheet" href="../../fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles-v2.css">
+  <script>
+    (function () {
+      try {
+        var theme = window.localStorage.getItem("nqd-theme");
+        if (theme === "dark" || theme === "light") {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (error) { void error; }
+      document.documentElement.classList.add("js");
+    })();
+  </script>
 </head>
-<body class="nqd-page">
-  <div id="nqd">
-    <div class="nqd-progress" id="nqd-progress" aria-hidden="true"><span class="nqd-progress__bar" id="nqd-progress-bar"></span></div>
-    <a class="nqd-skip" href="#nqd-main">تجاوز إلى المحتوى</a>
+<body class="nqd-v2">
+  <a class="skip-link" href="#main">تجاوز إلى المحتوى</a>
 
-    <header class="nqd-nav" id="nqd-nav">
-      <div class="nqd-shell nqd-nav__inner">
-        <a class="nqd-masthead" href="#top" aria-label="معرض المنهج التاريخي — أعلى الصفحة">
-          <span class="nqd-masthead__title">معرض المنهج التاريخي</span>
-          <span class="nqd-masthead__sub">دفتر تطبيقي في المنهج التاريخي</span>
-        </a>
-        <nav class="nqd-nav__menu" id="nqd-menu" aria-label="محتويات الصفحة">
-          <a href="#method">المنهج</a>
-          <a href="#pioneers">الرواد</a>
-          <a href="#concepts">المفاهيم</a>
-          <a href="#application">التطبيق</a>
-          <a href="#verse">النص</a>
-          <a href="#eval">التقويم</a>
-          <a href="#film">الفيلم</a>
-          <a href="#lab">المختبر</a>
-          <a href="museum/">المعرض</a>
+  <header class="site-header" id="siteHeader">
+    <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="دفتر المنهج — المنهج التاريخي — أعلى الصفحة">
+        <span class="brand-kicker">دفتر المنهج</span>
+        <span class="brand-title">المنهج التاريخي</span>
+      </a>
+
+      <nav class="header-nav" aria-label="التنقل الرئيسي">
+        <button class="nav-btn" id="stationsToggle" type="button" aria-expanded="false" aria-controls="stationsMenu">
+          المحطات <span class="nav-btn__caret" aria-hidden="true">▾</span>
+        </button>
+        <a class="nav-link" href="sources.html">المصادر</a>
+        <a class="nav-link nav-link--outline" href="museum/">المعرض ثلاثي الأبعاد</a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="التبديل إلى الوضع الليلي" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="theme-toggle__text">ليلي</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="drawer-scrim" id="drawerScrim" hidden></div>
+  <aside class="stations-menu" id="stationsMenu" role="dialog" aria-modal="true" aria-hidden="true" aria-label="قائمة المحطات">
+    <div class="menu-head">
+      <p class="menu-title">المحطات</p>
+      <button class="menu-close" id="stationsClose" type="button" aria-label="إغلاق قائمة المحطات">×</button>
+    </div>
+    <nav class="menu-nav" aria-label="فهرس محطات البحث">
+      <a href="#madkhal"><span>01</span> المدخل: لماذا التاريخ؟</a>
+      <a href="#nashaa"><span>02</span> النشأة: من الوضعية إلى المنهج</a>
+      <a href="#thalathiya"><span>03</span> الثلاثية: ثلاثة أبواب إلى النص</a>
+      <a href="#ijraat"><span>04</span> الإجراءات: خمس خطوات</a>
+      <a href="#ruwad"><span>05</span> الرواد العرب</a>
+      <a href="#tathbiq"><span>06</span> التطبيق: العقاد يقرأ الساعاتي</a>
+      <a href="#safh"><span>07</span> النص: «سفح الدموع»</a>
+      <a href="#tahqiq"><span>08</span> ورقة التحقق</a>
+      <a href="#taqween"><span>09</span> التقويم</a>
+      <a href="#nataij"><span>10</span> النتائج</a>
+      <a href="#film"><span>11</span> الفيلم</a>
+      <a href="#lab"><span>12</span> المختبر والاختبار</a>
+    </nav>
+    <div class="menu-extra">
+      <a href="sources.html">صفحة المصادر</a>
+      <a href="museum/">المعرض ثلاثي الأبعاد</a>
+      <a href="classic.html">النسخة المختصرة</a>
+    </div>
+  </aside>
+
+  <div class="page-shell">
+    <aside class="side-rail" aria-label="فهرس المحطات والهامش">
+      <div class="rail-inner">
+        <p class="rail-title">فهرس المحطات</p>
+        <nav class="rail-nav" id="railNav" aria-label="محطات البحث">
+          <a class="rail-link" href="#madkhal" data-section="madkhal"><span>01</span> المدخل</a>
+          <a class="rail-link" href="#nashaa" data-section="nashaa"><span>02</span> النشأة</a>
+          <a class="rail-link" href="#thalathiya" data-section="thalathiya"><span>03</span> الثلاثية</a>
+          <a class="rail-link" href="#ijraat" data-section="ijraat"><span>04</span> الإجراءات</a>
+          <a class="rail-link" href="#ruwad" data-section="ruwad"><span>05</span> الرواد العرب</a>
+          <a class="rail-link" href="#tathbiq" data-section="tathbiq"><span>06</span> التطبيق</a>
+          <a class="rail-link" href="#safh" data-section="safh"><span>07</span> النص</a>
+          <a class="rail-link" href="#tahqiq" data-section="tahqiq"><span>08</span> ورقة التحقق</a>
+          <a class="rail-link" href="#taqween" data-section="taqween"><span>09</span> التقويم</a>
+          <a class="rail-link" href="#nataij" data-section="nataij"><span>10</span> النتائج</a>
+          <a class="rail-link" href="#film" data-section="film"><span>11</span> الفيلم</a>
+          <a class="rail-link" href="#lab" data-section="lab"><span>12</span> المختبر والاختبار</a>
         </nav>
+        <div class="rail-margin" aria-live="polite">
+          <p class="rail-margin-label">هامش</p>
+          <p class="rail-margin-text" id="marginText">ثلاثية تين: الجنس، والبيئة، والزمان؛ ثم الإجراء، ثم التطبيق على نصّ واحد.</p>
+        </div>
       </div>
-    </header>
+    </aside>
 
-    <main id="nqd-main" tabindex="-1">
-      <section class="nqd-hero" id="top">
-        <div class="nqd-shell nqd-hero__inner">
-          <div class="nqd-hero__copy">
-            <p class="nqd-eyebrow">نقد حديث</p>
-            <h1 class="nqd-hero__title">المنهج التاريخي</h1>
-            <p class="nqd-hero__lead">النص ابن بيئته وعرقه ولحظته التاريخية.</p>
-            <div class="nqd-hero__actions">
-              <a class="nqd-btn nqd-btn--primary" href="museum/">
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none"
-                     stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-                  <path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>
-                </svg>
-                زيارة المعرض ثلاثي الأبعاد
-              </a>
+    <main class="content" id="main" tabindex="-1">
+      <section class="hero reveal" id="top" data-margin="ثلاثية تين: الجنس، والبيئة، والزمان؛ ثم الإجراء، ثم التطبيق على نصّ واحد.">
+        <div class="hero-copy">
+          <p class="hero-kicker">ARAB417 · النقد الحديث</p>
+          <h1 class="hero-title">المنهج التاريخي</h1>
+          <p class="hero-sub">النصُّ ثمرةُ زمانٍ ومكانٍ وجِنس؛ والقراءةُ التاريخيةُ تردُّه إليها، ثم تُعيده إلينا أقدرَ على الكلام.</p>
+          <div class="identity-card card">
+            <p>بحث تطبيقي · المنهج التاريخي في النقد الأدبي</p>
+            <p>إعداد: جاسم الفارسي · إشراف: د. أسماء إبراهيم شنقار</p>
+            <p>جامعة الشرقية — كلية الآداب والعلوم الإنسانية · خريف 2026</p>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#madkhal">ابدأ القراءة</a>
+            <a class="btn" href="sources.html">صفحة المصادر</a>
+            <a class="btn btn--outline" href="museum/">المعرض ثلاثي الأبعاد</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg class="tri-circles" viewBox="0 0 320 260" role="img" aria-label="ثلاث دوائر متقاطعة تمثل الجنس والبيئة والزمان">
+            <circle class="tri-ring tri-ring--race" cx="160" cy="95" r="72"></circle>
+            <circle class="tri-ring tri-ring--milieu" cx="122" cy="158" r="72"></circle>
+            <circle class="tri-ring tri-ring--moment" cx="198" cy="158" r="72"></circle>
+            <text class="tri-label tri-label--race" x="160" y="62" text-anchor="middle">الجنس</text>
+            <text class="tri-label tri-label--milieu" x="84" y="198" text-anchor="middle">البيئة</text>
+            <text class="tri-label tri-label--moment" x="236" y="198" text-anchor="middle">الزمان</text>
+          </svg>
+          <p class="hero-art-caption">ثلاثية تين — الجنس، والبيئة، والزمان.</p>
+        </div>
+      </section>
+
+      <!-- 01 -->
+      <section class="station reveal" id="madkhal" data-margin="النصّ وثيقة لا مرآة؛ والسياق شبكة علل لا سبب واحد؛ والحكم يؤجَّل حتى تُجمع الأدلة.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>المدخل</p>
+          <p class="station-num" aria-hidden="true">01</p>
+          <h2 class="station-title">لماذا التاريخ؟</h2>
+          <p class="lead">لا يقرأ المنهجُ التاريخي النصَّ وحده، بل يقرأ العالمَ الذي جعله ممكنًا.</p>
+        </header>
+
+        <div class="prose">
+          <p>المنهج التاريخي مقاربةٌ نقدية تفسّر الأدب بشروط إنتاجه: الزمان الذي كُتب فيه، والمكان الذي نشأ فيه صاحبه، والموروث الذي حمله. ليس سؤالُه «ما قيمة هذا النص؟» وحده، بل «ما الذي جعل هذا النص على هذه الصورة، في هذا الوقت، ومن هذا الكاتب؟».</p>
+          <p>ثلاث ضوابط تحكم القراءة التاريخية: النصُّ وثيقةٌ لا مرآة، فهو يشهد على عصره ويصوغه في الوقت نفسه؛ والسياقُ شبكةُ عللٍ لا سببٌ واحد؛ والحكمُ يُؤجَّل حتى تُجمع الأدلة وتُوزن، لا يُبنى على الحادثة البارزة وحدها.</p>
+          <p>وليس المنهج التاريخي بديلًا عن الذوق: «هذا المنهج لا يستقل بنفسه، فلابد فيه من قسط من المنهج الفني؛ فالتذوق والحكم ودراسة الخصائص الفنية ضرورية في كل مرحلة من مراحله» <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+        </div>
+
+        <div class="search-card card reveal">
+          <div class="meta-item"><span>المنهج:</span> التاريخي</div>
+          <div class="meta-item"><span>المؤسسان:</span> تين (التنظير) ولانسون (الإجراء)</div>
+          <div class="meta-item"><span>النموذج العربي:</span> العقاد يقرأ الساعاتي</div>
+          <div class="meta-item"><span>النصان:</span> «سفح الدموع» ومطلع معلقة امرئ القيس</div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="station reveal" id="nashaa" data-margin="تين يجيب عن «لماذا»، ولانسون يجيب عن «كيف»؛ والنقد العربي استقبلهما معًا.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>النشأة</p>
+          <p class="station-num" aria-hidden="true">02</p>
+          <h2 class="station-title">من الوضعية إلى المنهج</h2>
+          <p class="lead">لم يكن المنهج التاريخي طريقةً واحدة، بل لحظةُ فكرٍ أوروبي ثم إجراءٌ بحثيّ ثم استقبالٌ عربي.</p>
+        </header>
+
+        <div class="prose">
+          <p>في النصف الثاني من القرن التاسع عشر سيطرت الفلسفة الوضعية على دراسة الإنسان والطبيعة، فطمح درس الأدب إلى أن يصير علمًا يبحث عن قوانين عامة. في هذا المناخ صاغ هيبوليت تين (1828–1893) رؤيته في مقدمة «تاريخ الأدب الإنجليزي» (1863–1864): الأدب أثرٌ لثلاثة عوامل — الجنس والبيئة والزمان — لا نزوةُ عبقريةٍ منعزلة.</p>
+        </div>
+
+        <blockquote class="quote card reveal">
+          <p>«الفرد ما هو؟ هو أثر من آثار الأمة التي نشأ فيها، أو قل من آثار الجنس الذي نشأ منه... الكاتب أو الشاعر إذن أثر من آثار الجنس والبيئة والزمان»</p>
+          <footer>— تين، نقلًا عن طه حسين في «في الأدب الجاهلي» <a class="cite" href="sources.html#s3" aria-label="المصدر 3">[٣]</a> كما ينقله سيد قطب <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</footer>
+        </blockquote>
+
+        <div class="prose">
+          <p>لكن تين كان يُنظّر أكثر مما يُجري. جاء غوستاف لانسون (1857–1934) ليضبط إجراء البحث الأدبي التاريخي في «منهج البحث في الأدب واللغة» (مع أنطوان ماييه، ترجمة محمد مندور، 1946) <a class="cite" href="sources.html#s6" aria-label="المصدر 6">[٦]</a>. ويشهد مندور سنة 1957 بأن «واضع منهج البحث في الأدب هو مؤرخ الأدب لانسون» <a class="cite" href="sources.html#s5" aria-label="المصدر 5، صفحة 34">[٥، ص34]</a>. فالفرق دقيق: تين يجيب عن «لماذا»، ولانسون يجيب عن «كيف».</p>
+        </div>
+
+        <div class="chooser card reveal" data-chooser>
+          <p class="block-label">جدول زمني تفاعلي</p>
+          <div class="chooser-buttons chooser-buttons--years" role="group" aria-label="محطات زمنية في المنهج التاريخي">
+            <button class="chooser-btn year-btn" type="button" data-panel="year-1828" aria-expanded="true" aria-controls="year-1828">1828</button>
+            <button class="chooser-btn year-btn" type="button" data-panel="year-1863" aria-expanded="false" aria-controls="year-1863">1863</button>
+            <button class="chooser-btn year-btn" type="button" data-panel="year-1914" aria-expanded="false" aria-controls="year-1914">1914/1915</button>
+            <button class="chooser-btn year-btn" type="button" data-panel="year-1926" aria-expanded="false" aria-controls="year-1926">1926</button>
+            <button class="chooser-btn year-btn" type="button" data-panel="year-1937" aria-expanded="false" aria-controls="year-1937">1937</button>
+            <button class="chooser-btn year-btn" type="button" data-panel="year-1948" aria-expanded="false" aria-controls="year-1948">1948</button>
+            <button class="chooser-btn year-btn" type="button" data-panel="year-1957" aria-expanded="false" aria-controls="year-1957">1957</button>
+            <button class="chooser-btn year-btn" type="button" data-panel="year-1960" aria-expanded="false" aria-controls="year-1960">1960</button>
+            <button class="chooser-btn year-btn" type="button" data-panel="year-1971" aria-expanded="false" aria-controls="year-1971">1971</button>
+            <button class="chooser-btn year-btn" type="button" data-panel="year-2025" aria-expanded="false" aria-controls="year-2025">2025</button>
+          </div>
+          <div class="chooser-panels">
+            <div class="chooser-panel" id="year-1828">
+              <p class="chooser-panel-title">1828</p>
+              <p>مولد هيبوليت تين.</p>
+            </div>
+            <div class="chooser-panel" id="year-1863" hidden>
+              <p class="chooser-panel-title">1863</p>
+              <p>مقدمة «تاريخ الأدب الإنجليزي»: الجنس والبيئة والزمان.</p>
+            </div>
+            <div class="chooser-panel" id="year-1914" hidden>
+              <p class="chooser-panel-title">1914/1915</p>
+              <p>طه حسين، «ذكرى أبي العلاء»: أول تطبيق حقيقي للمنهج في العربية، بشهادة سيد قطب <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+            </div>
+            <div class="chooser-panel" id="year-1926" hidden>
+              <p class="chooser-panel-title">1926</p>
+              <p>«في الشعر الجاهلي»: الشك الديكارتي في الشعر الجاهلي <a class="cite" href="sources.html#s11" aria-label="المصدر 11، صفحة 22">[١١، ص22]</a>.</p>
+            </div>
+            <div class="chooser-panel" id="year-1937" hidden>
+              <p class="chooser-panel-title">1937</p>
+              <p>العقاد، «شعراء مصر وبيئاتهم في الجيل الماضي» (ط1) <a class="cite" href="sources.html#s4" aria-label="المصدر 4">[٤]</a>.</p>
+            </div>
+            <div class="chooser-panel" id="year-1948" hidden>
+              <p class="chooser-panel-title">1948</p>
+              <p>سيد قطب، «النقد الأدبي: أصوله ومناهجه» <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+            </div>
+            <div class="chooser-panel" id="year-1957" hidden>
+              <p class="chooser-panel-title">1957</p>
+              <p>محمد مندور، «المنهج التاريخي في دراسة الأدب» <a class="cite" href="sources.html#s5" aria-label="المصدر 5">[٥]</a>.</p>
+            </div>
+            <div class="chooser-panel" id="year-1960" hidden>
+              <p class="chooser-panel-title">1960</p>
+              <p>شوقي ضيف، «تاريخ الأدب العربي» (10 أجزاء حتى 1995) <a class="cite" href="sources.html#s9" aria-label="المصدر 9">[٩]</a>.</p>
+            </div>
+            <div class="chooser-panel" id="year-1971" hidden>
+              <p class="chooser-panel-title">1971</p>
+              <p>إحسان عباس، «تاريخ النقد الأدبي عند العرب» <a class="cite" href="sources.html#s10" aria-label="المصدر 10">[١٠]</a>.</p>
+            </div>
+            <div class="chooser-panel" id="year-2025" hidden>
+              <p class="chooser-panel-title">2025</p>
+              <p>الميلود قردان، دراسة «طه حسين في ميزان النقد العربي الحديث» <a class="cite" href="sources.html#s11" aria-label="المصدر 11">[١١]</a>.</p>
             </div>
           </div>
+        </div>
 
-          <div class="nqd-hero__object">
-            <div class="nqd-prism-stage">
-              <div class="nqd-prism-tilt">
-                <div class="nqd-prism" data-prism-3d role="img" aria-label="منشور ورقي ثلاثي الأبعاد يحمل ثلاثة عوامل: العرق، والبيئة، والزمان">
-                  <div class="nqd-prism__panel" style="--i:0">
-                    <span class="nqd-prism__num">01</span>
-                    <span class="nqd-prism__term">العرق</span>
-                    <span class="nqd-prism__line">الموروث الجمعي</span>
-                  </div>
-                  <div class="nqd-prism__panel" style="--i:1">
-                    <span class="nqd-prism__num">02</span>
-                    <span class="nqd-prism__term">البيئة</span>
-                    <span class="nqd-prism__line">المحيط والوسط</span>
-                  </div>
-                  <div class="nqd-prism__panel" style="--i:2">
-                    <span class="nqd-prism__num">03</span>
-                    <span class="nqd-prism__term">الزمان</span>
-                    <span class="nqd-prism__line">اللحظة التاريخية</span>
-                  </div>
-                </div>
-              </div>
+        <div class="tabs card reveal">
+          <p class="block-label">المصطلح ومترجموه</p>
+          <div class="tablist" role="tablist" aria-label="المصطلح ومترجموه">
+            <button class="tab" id="term-tab-race" type="button" role="tab" aria-selected="true" aria-controls="term-panel-race">الجنس / العرق</button>
+            <button class="tab" id="term-tab-milieu" type="button" role="tab" aria-selected="false" aria-controls="term-panel-milieu" tabindex="-1">البيئة / الوسط</button>
+            <button class="tab" id="term-tab-time" type="button" role="tab" aria-selected="false" aria-controls="term-panel-time" tabindex="-1">الزمان / العصر</button>
+          </div>
+          <div class="tab-panels">
+            <div class="tab-panel" id="term-panel-race" role="tabpanel" aria-labelledby="term-tab-race">
+              <p>استعمل طه حسين في نقله لثلاثية تين لفظ «الجنس» <a class="cite" href="sources.html#s3" aria-label="المصدر 3">[٣]</a>، وشاع في الدراسات العربية «العرق»، وهو في أصل تين راجحُ الدلالة إلى الوراثة والطبائع الجمعية.</p>
             </div>
-            <p class="nqd-prism__caption">ثلاثية تين — اسحب للدوران</p>
-            <div class="nqd-prism__controls">
-              <button class="nqd-btn nqd-btn--paper" type="button" data-prism-dir="1" aria-label="الوجه السابق">السابق</button>
-              <button class="nqd-btn nqd-btn--paper" type="button" data-prism-dir="-1" aria-label="الوجه التالي">التالي</button>
+            <div class="tab-panel" id="term-panel-milieu" role="tabpanel" aria-labelledby="term-tab-milieu" hidden>
+              <p>«البيئة» في النقل العربي، و«الوسط» في ترجمة مندور لإجراء لانسون <a class="cite" href="sources.html#s6" aria-label="المصدر 6">[٦]</a>؛ والدلالة واحدة: الإقليم والمجتمع والمؤسسات.</p>
+            </div>
+            <div class="tab-panel" id="term-panel-time" role="tabpanel" aria-labelledby="term-tab-time" hidden>
+              <p>«الزمان» عند تين <a class="cite" href="sources.html#s3" aria-label="المصدر 3">[٣]</a>، و«العصر» في حديث النقاد؛ وليس المراد تاريخًا زمنيًّا فقط، بل المناخ الفكري والأحداث التي تصوغ أسئلة الجيل.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <div class="nqd-body">
-        <section class="nqd-station" id="method">
-          <div class="nqd-shell">
-            <header class="nqd-station__head" data-reveal>
-              <p class="nqd-station__meta"><span class="nqd-station__num">01</span><span class="nqd-eyebrow">المنهج</span></p>
-              <h2>لا يقرأ النص معزولا عن العالم الذي أنتجه.</h2>
-              <p class="nqd-station__lead">ثلاثة عوامل تتقاطع في كل نص: العرق، والبيئة، والزمان.</p>
-            </header>
+      <!-- 03 -->
+      <section class="station reveal" id="thalathiya" data-margin="العوامل الثلاثة طبقات تتقاطع في النص الواحد، لا صناديق منفصلة.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>الثلاثية</p>
+          <p class="station-num" aria-hidden="true">03</p>
+          <h2 class="station-title">ثلاثة أبواب إلى النص</h2>
+          <p class="lead">ليست العوامل الثلاثة صناديق منفصلة، بل طبقات تتقاطع في النص الواحد.</p>
+        </header>
 
-            <div class="nqd-stage nqd-stage--method" data-reveal>
-              <div class="nqd-layers" data-tilt>
-                <div class="nqd-layers__stage" role="img" aria-label="ثلاث طبقات ورقية متراكبة تحمل العوامل الثلاثة: العرق والبيئة والزمان">
-                  <div class="nqd-layers__sheet nqd-layers__sheet--one"><span>01</span></div>
-                  <div class="nqd-layers__sheet nqd-layers__sheet--two"><span>02</span></div>
-                  <div class="nqd-layers__sheet nqd-layers__sheet--three"><span>03</span></div>
-                </div>
-              </div>
-              <ul class="nqd-stage__legend" aria-label="العوامل الثلاثة">
-                <li>العرق</li>
-                <li>البيئة</li>
-                <li>الزمان</li>
-              </ul>
-            </div>
-
-            <details class="nqd-more">
-              <summary>التفصيل والاقتباسات</summary>
-              <div class="nqd-more__inner">
-                <p>منهج يقرأ العمل الأدبي بوصفه وثيقة إنسانية، لا نصا منعزلا؛ يسأل: من كتب؟ وأين؟ ومتى؟ وما الذي حمله النص من ذاكرة زمانه؟</p>
-                <p class="nqd-more__meta"><span>المقرر: النقد الأدبي الحديث</span><span aria-hidden="true">·</span><span>المنهج التاريخي</span><span aria-hidden="true">·</span><span>زمن القراءة: 12 دقيقة</span></p>
-
-                <h3>التعريف</h3>
-                <p>المنهج التاريخي مقاربة نقدية تفسر الأدب بالرجوع إلى شروط إنتاجه: البيئة التي نشأ فيها الكاتب، والموروث الذي حمله، واللحظة التي كتب فيها. وهو لا يبحث عن «السبب الواحد»، بل عن شبكة العلاقات التي تجعل النص ممكنا.</p>
-                <blockquote>«الأدب ليس كائنا هبط من السماء؛ إنه أثر ليد تكتب في زمن ومكان.»</blockquote>
-                <p>من هنا يبدأ السؤال النقدي: ما الذي جعل هذا النص بهذه الصورة، وفي هذا الوقت، ومن هذا الكاتب؟</p>
-
-                <h3>ثلاثة مبادئ</h3>
-                <div class="nqd-more__principles">
-                  <article>
-                    <span>01</span>
-                    <div>
-                      <h4>السياق قبل الحكم</h4>
-                      <p>نفهم النص من داخله أولا، ثم نرده إلى الظروف التي أحاطت به؛ فلا نص بلا سياق.</p>
-                    </div>
-                  </article>
-                  <article>
-                    <span>02</span>
-                    <div>
-                      <h4>الوثيقة والذاكرة</h4>
-                      <p>النص وثيقة عن عصره، لكنه وثيقة تعيد صياغة العصر لا تنسخه.</p>
-                    </div>
-                  </article>
-                  <article>
-                    <span>03</span>
-                    <div>
-                      <h4>المقارنة والتتبع</h4>
-                      <p>نقارن النصوص والمراحل، ونتتبع تحول الأشكال والمعاني عبر الزمن.</p>
-                    </div>
-                  </article>
-                </div>
-              </div>
-            </details>
+        <div class="tabs card reveal">
+          <div class="tablist" role="tablist" aria-label="عوامل ثلاثية تين">
+            <button class="tab" id="triad-tab-race" type="button" role="tab" aria-selected="true" aria-controls="triad-panel-race">العرق / الجنس</button>
+            <button class="tab" id="triad-tab-milieu" type="button" role="tab" aria-selected="false" aria-controls="triad-panel-milieu" tabindex="-1">البيئة</button>
+            <button class="tab" id="triad-tab-time" type="button" role="tab" aria-selected="false" aria-controls="triad-panel-time" tabindex="-1">الزمان</button>
           </div>
-        </section>
-
-        <section class="nqd-station" id="pioneers">
-          <div class="nqd-shell">
-            <header class="nqd-station__head" data-reveal>
-              <p class="nqd-station__meta"><span class="nqd-station__num">02</span><span class="nqd-eyebrow">الرواد</span></p>
-              <h2>من التأسيس الغربي إلى الامتداد العربي</h2>
-              <p class="nqd-station__lead">من تنظير تين إلى امتداده العربي: ثلاثة أسماء ترسم المسار.</p>
-            </header>
-
-            <div class="nqd-stage nqd-stage--ring" data-reveal>
-              <div class="nqd-ring-stage">
-                <div class="nqd-ring" data-ring>
-                  <article class="nqd-ring__card" style="--i:0">
-                    <div class="nqd-ring__face nqd-ring__face--front">
-                      <img src="images/taine.jpg" alt="صورة توضيحية لهيبوليت تين" width="800" height="1000" loading="lazy" decoding="async">
-                      <div class="nqd-ring__body">
-                        <span class="nqd-ring__country">فرنسا · المؤسس</span>
-                        <h3>هيبوليت تين</h3>
-                        <p class="nqd-ring__dates" dir="ltr">1828 — 1893</p>
-                        <p class="nqd-ring__line">وضع القاعدة: العرق والبيئة والزمان.</p>
-                      </div>
-                    </div>
-                    <div class="nqd-ring__face nqd-ring__face--back" data-mono="هـ.ت" aria-hidden="true"></div>
-                  </article>
-                  <article class="nqd-ring__card" style="--i:1">
-                    <div class="nqd-ring__face nqd-ring__face--front">
-                      <img src="images/dayf.jpg" alt="صورة توضيحية لشوقي ضيف" width="800" height="1000" loading="lazy" decoding="async">
-                      <div class="nqd-ring__body">
-                        <span class="nqd-ring__country">مصر · الجسر</span>
-                        <h3>شوقي ضيف</h3>
-                        <p class="nqd-ring__dates" dir="ltr">1910 — 2005</p>
-                        <p class="nqd-ring__line">وصل المنهج بالتراث العربي وأرخ للأدب العربي.</p>
-                      </div>
-                    </div>
-                    <div class="nqd-ring__face nqd-ring__face--back" data-mono="ش.ض" aria-hidden="true"></div>
-                  </article>
-                  <article class="nqd-ring__card" style="--i:2">
-                    <div class="nqd-ring__face nqd-ring__face--front">
-                      <img src="images/taha.jpg" alt="صورة توضيحية لطه حسين" width="800" height="1000" loading="lazy" decoding="async">
-                      <div class="nqd-ring__body">
-                        <span class="nqd-ring__country">مصر · التطبيق</span>
-                        <h3>طه حسين</h3>
-                        <p class="nqd-ring__dates" dir="ltr">1889 — 1973</p>
-                        <p class="nqd-ring__line">طبق المنهج التاريخي على التراث العربي في «ذكرى أبي العلاء» و«في الشعر الجاهلي».</p>
-                      </div>
-                    </div>
-                    <div class="nqd-ring__face nqd-ring__face--back" data-mono="ط.ح" aria-hidden="true"></div>
-                  </article>
-                </div>
-              </div>
-              <div class="nqd-ring__controls">
-                <button class="nqd-btn nqd-btn--paper" type="button" data-ring-dir="-1" aria-label="الرائد السابق">السابق</button>
-                <p class="nqd-ring__status" id="nqd-ring-status" aria-live="polite">1 / 3 — هيبوليت تين</p>
-                <button class="nqd-btn nqd-btn--paper" type="button" data-ring-dir="1" aria-label="الرائد التالي">التالي</button>
-              </div>
+          <div class="tab-panels">
+            <div class="tab-panel" id="triad-panel-race" role="tabpanel" aria-labelledby="triad-tab-race">
+              <h3>العرق (الجنس)</h3>
+              <p class="term-def">أخلاق الأمة وعاداتها وملكاتها ومميزاتها التي يحملها الكاتب من أمته وثقافتها وتاريخها الطويل <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a> (نقلًا عن تين).</p>
+              <p><strong>سؤال الناقد:</strong> أيُّ رواسب ثقافية ولغوية تتسرّب إلى النص دون تصريح؟</p>
+              <p><strong>مثال:</strong> ميراث البيان والبديع في جيل «العروضيين».</p>
             </div>
-
-            <details class="nqd-more">
-              <summary>التفصيل والاقتباسات</summary>
-              <div class="nqd-more__inner">
-                <p>لم يكن المنهج التاريخي طريقا واحدا؛ فقد بدأ تنظيرا فرنسيا يبحث عن قوانين الأدب، ثم وجد في النقد العربي الحديث امتدادا يصل التراث بالحداثة.</p>
-
-                <article class="nqd-more__person">
-                  <p class="nqd-kicker">فيلسوف ومؤرخ وناقد أدبي</p>
-                  <h3>هيبوليت تين</h3>
-                  <p class="nqd-more__role">مؤسس المنهج التاريخي</p>
-                  <p>صاغ في مقدمة «تاريخ الأدب الإنجليزي» (1864) رؤية وضعية تفسر الأدب بثلاثة عوامل: العرق والبيئة والزمان. ولم يكن يبحث عن عبقرية منعزلة، بل عن القوى الاجتماعية والتاريخية التي تصنع العمل الأدبي.</p>
-                  <ul class="nqd-tags">
-                    <li>الوضعية</li>
-                    <li>تاريخ الأدب</li>
-                    <li>المنهج التيني</li>
-                  </ul>
-                  <p class="nqd-more__thesis"><span>فكرته المركزية</span>  الأدب وثيقة عن روح شعب في لحظة من تاريخه.</p>
-                  <p class="nqd-more__caption">هيبوليت تين · 1828 — 1893 · صورة توضيحية</p>
-                </article>
-
-                <p class="nqd-more__bridge" aria-hidden="true">امتداد</p>
-
-                <article class="nqd-more__person">
-                  <p class="nqd-kicker">ناقد ومؤرخ أدبي</p>
-                  <h3>شوقي ضيف</h3>
-                  <p class="nqd-more__role">جسر المنهج إلى العربية</p>
-                  <p>وصل المنهج التاريخي بالتراث العربي، وأرخ للأدب العربي عبر عصوره بوعي تاريخي ومنهجي. وفي «البحث الأدبي» و«تاريخ الأدب العربي» جمع بين التحليل الفني والتوثيق التاريخي، فصار النص حدثا في سياقه لا قطعة معزولة.</p>
-                  <ul class="nqd-tags">
-                    <li>مصر</li>
-                    <li>البحث الأدبي</li>
-                    <li>تاريخ الأدب العربي</li>
-                  </ul>
-                  <p class="nqd-more__thesis"><span>فكرته المركزية</span>  التاريخ ليس خلفية للنص، بل بنية تدخل في تشكيله.</p>
-                  <p class="nqd-more__caption">شوقي ضيف · 1910 — 2005 · صورة توضيحية</p>
-                </article>
-              </div>
-            </details>
-          </div>
-        </section>
-
-        <section class="nqd-station" id="concepts">
-          <div class="nqd-shell">
-            <header class="nqd-station__head" data-reveal>
-              <p class="nqd-station__meta"><span class="nqd-station__num">03</span><span class="nqd-eyebrow">المفاهيم</span></p>
-              <h2>ثلاثية تين: ثلاثة أبواب إلى النص</h2>
-              <p class="nqd-station__lead">ثمانية مصطلحات تفتح النص على سياقه — اقلب كل بطاقة.</p>
-            </header>
-
-            <div class="nqd-stage nqd-stage--concepts" data-reveal>
-              <div class="nqd-flips">
-                <button class="nqd-flip" type="button" data-flip aria-pressed="false">
-                  <span class="nqd-flip__inner">
-                    <span class="nqd-flip__face nqd-flip__face--front">
-                      <span class="nqd-flip__num">01</span>
-                      <span class="nqd-flip__term">العرق</span>
-                      <span class="nqd-flip__sub">الموروث الجمعي</span>
-                      <span class="nqd-flip__hint">اقلب البطاقة</span>
-                    </span>
-                    <span class="nqd-flip__face nqd-flip__face--back">
-                      <span class="nqd-flip__back-title">العرق</span>
-                      <span class="nqd-flip__def">الاستعدادات الفطرية والطبائع المشتركة التي يحملها الكاتب من أمته وثقافتها وتاريخها الطويل، وتتبدى في اللغة والصور والقيم.</span>
-                    </span>
-                  </span>
-                </button>
-                <button class="nqd-flip" type="button" data-flip aria-pressed="false">
-                  <span class="nqd-flip__inner">
-                    <span class="nqd-flip__face nqd-flip__face--front">
-                      <span class="nqd-flip__num">02</span>
-                      <span class="nqd-flip__term">البيئة</span>
-                      <span class="nqd-flip__sub">المحيط والوسط</span>
-                      <span class="nqd-flip__hint">اقلب البطاقة</span>
-                    </span>
-                    <span class="nqd-flip__face nqd-flip__face--back">
-                      <span class="nqd-flip__back-title">البيئة</span>
-                      <span class="nqd-flip__def">المناخ والجغرافيا والمؤسسات والعلاقات الاجتماعية؛ فالمكان والوسط التعليمي ليسا مجرد خلفية، بل يشكلان طريقة رؤية العالم.</span>
-                    </span>
-                  </span>
-                </button>
-                <button class="nqd-flip" type="button" data-flip aria-pressed="false">
-                  <span class="nqd-flip__inner">
-                    <span class="nqd-flip__face nqd-flip__face--front">
-                      <span class="nqd-flip__num">03</span>
-                      <span class="nqd-flip__term">الزمان</span>
-                      <span class="nqd-flip__sub">اللحظة التاريخية</span>
-                      <span class="nqd-flip__hint">اقلب البطاقة</span>
-                    </span>
-                    <span class="nqd-flip__face nqd-flip__face--back">
-                      <span class="nqd-flip__back-title">الزمان</span>
-                      <span class="nqd-flip__def">العصر بأفكاره وصراعاته وذوقه الأدبي؛ فالزمان هنا ليس مجرد تاريخ زمني، بل الإيقاع الفكري الذي يملي على النص أسئلته.</span>
-                    </span>
-                  </span>
-                </button>
-                <button class="nqd-flip" type="button" data-flip aria-pressed="false">
-                  <span class="nqd-flip__inner">
-                    <span class="nqd-flip__face nqd-flip__face--front">
-                      <span class="nqd-flip__num">04</span>
-                      <span class="nqd-flip__term">الوثيقة</span>
-                      <span class="nqd-flip__sub">النص شاهدا</span>
-                      <span class="nqd-flip__hint">اقلب البطاقة</span>
-                    </span>
-                    <span class="nqd-flip__face nqd-flip__face--back">
-                      <span class="nqd-flip__back-title">الوثيقة</span>
-                      <span class="nqd-flip__def">النص وثيقة عن عصره، لكنه وثيقة تعيد صياغة العصر لا تنسخه.</span>
-                    </span>
-                  </span>
-                </button>
-                <button class="nqd-flip" type="button" data-flip aria-pressed="false">
-                  <span class="nqd-flip__inner">
-                    <span class="nqd-flip__face nqd-flip__face--front">
-                      <span class="nqd-flip__num">05</span>
-                      <span class="nqd-flip__term">الوضعية</span>
-                      <span class="nqd-flip__sub">فلسفة القرن التاسع عشر</span>
-                      <span class="nqd-flip__hint">اقلب البطاقة</span>
-                    </span>
-                    <span class="nqd-flip__face nqd-flip__face--back">
-                      <span class="nqd-flip__back-title">الوضعية</span>
-                      <span class="nqd-flip__def">مذهب يبحث عن قوانين ثابتة للظواهر الإنسانية، ومنه استمد تين رؤيته للأدب بوصفه ظاهرة قابلة للتفسير العلمي.</span>
-                    </span>
-                  </span>
-                </button>
-                <button class="nqd-flip" type="button" data-flip aria-pressed="false">
-                  <span class="nqd-flip__inner">
-                    <span class="nqd-flip__face nqd-flip__face--front">
-                      <span class="nqd-flip__num">06</span>
-                      <span class="nqd-flip__term">السياق</span>
-                      <span class="nqd-flip__sub">شروط الإنتاج</span>
-                      <span class="nqd-flip__hint">اقلب البطاقة</span>
-                    </span>
-                    <span class="nqd-flip__face nqd-flip__face--back">
-                      <span class="nqd-flip__back-title">السياق</span>
-                      <span class="nqd-flip__def">مجموع الظروف التي أحاطت بكتابة النص: المكان والمؤسسة والذوق السائد والأسئلة المطروحة.</span>
-                    </span>
-                  </span>
-                </button>
-                <button class="nqd-flip" type="button" data-flip aria-pressed="false">
-                  <span class="nqd-flip__inner">
-                    <span class="nqd-flip__face nqd-flip__face--front">
-                      <span class="nqd-flip__num">07</span>
-                      <span class="nqd-flip__term">الذاكرة الثقافية</span>
-                      <span class="nqd-flip__sub">الموروث الحي</span>
-                      <span class="nqd-flip__hint">اقلب البطاقة</span>
-                    </span>
-                    <span class="nqd-flip__face nqd-flip__face--back">
-                      <span class="nqd-flip__back-title">الذاكرة الثقافية</span>
-                      <span class="nqd-flip__def">الطبقات اللغوية والصور والقيم التي يحملها الكاتب من شعبه، وتظهر في النص دون تصريح.</span>
-                    </span>
-                  </span>
-                </button>
-                <button class="nqd-flip" type="button" data-flip aria-pressed="false">
-                  <span class="nqd-flip__inner">
-                    <span class="nqd-flip__face nqd-flip__face--front">
-                      <span class="nqd-flip__num">08</span>
-                      <span class="nqd-flip__term">إعادة البناء</span>
-                      <span class="nqd-flip__sub">الماضي من الحاضر</span>
-                      <span class="nqd-flip__hint">اقلب البطاقة</span>
-                    </span>
-                    <span class="nqd-flip__face nqd-flip__face--back">
-                      <span class="nqd-flip__back-title">إعادة البناء</span>
-                      <span class="nqd-flip__def">السيرة والتاريخ لا يستعيدان الماضي كما كان، بل يعيدان بناءه من موقع الراوي وزمنه.</span>
-                    </span>
-                  </span>
-                </button>
-              </div>
+            <div class="tab-panel" id="triad-panel-milieu" role="tabpanel" aria-labelledby="triad-tab-milieu" hidden>
+              <h3>البيئة</h3>
+              <p class="term-def">المكان وما يتصل به من حالة إقليمية وجغرافية، والناس والمؤسسات والعلاقات الاجتماعية <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+              <p><strong>سؤال الناقد:</strong> أيُّ فضاء أو مؤسسة يمكن تتبع أثرها في مفردات النص وصوره؟</p>
+              <p><strong>مثال:</strong> «بيئات مختلفات» في مصر، وتفاوت التعليم بين الديني والعصري.</p>
             </div>
-
-            <details class="nqd-more">
-              <summary>التفصيل والاقتباسات</summary>
-              <div class="nqd-more__inner">
-                <p>لا تعمل العوامل الثلاثة منفصلة؛ إنها طبقات تتقاطع. افتح سؤال الناقد في كل بطاقة لتكتشف كيف تتحول كل طبقة إلى أداة قراءة.</p>
-
-                <article class="nqd-more__concept">
-                  <h3>01 · العرق</h3>
-                  <p class="nqd-more__sub">عامل حاكم · الموروث الجمعي</p>
-                  <p>الاستعدادات الفطرية والطبائع المشتركة التي يحملها الكاتب من أمته وثقافتها وتاريخها الطويل، وتتبدى في اللغة والصور والقيم.</p>
-                  <p class="nqd-more__q"><strong>سؤال الناقد:</strong> ما الرواسب الثقافية التي تتسرب إلى النص دون أن يصرح بها الكاتب؟</p>
-                  <p><strong>مثال:</strong> ميراث البيان والبديع في جيل «العروضيين»، حيث يعد النظم واجبا على من درس العروض.</p>
-                </article>
-
-                <article class="nqd-more__concept">
-                  <h3>02 · البيئة</h3>
-                  <p class="nqd-more__sub">عامل حاكم · المحيط والوسط</p>
-                  <p>المناخ والجغرافيا والمؤسسات والعلاقات الاجتماعية؛ فالمكان والوسط التعليمي ليسا مجرد خلفية، بل يشكلان طريقة رؤية العالم.</p>
-                  <p class="nqd-more__q"><strong>سؤال الناقد:</strong> أي فضاء اجتماعي أو مؤسسة يمكن تتبع أثرهما في مفردات النص وصوره؟</p>
-                  <p><strong>مثال:</strong> «بيئات مختلفات» في مصر، وتفاوت التعليم بين الدروس الدينية والعصرية.</p>
-                </article>
-
-                <article class="nqd-more__concept">
-                  <h3>03 · الزمان</h3>
-                  <p class="nqd-more__sub">عامل حاكم · اللحظة التاريخية</p>
-                  <p>العصر بأفكاره وصراعاته وذوقه الأدبي؛ فالزمان هنا ليس مجرد تاريخ زمني، بل الإيقاع الفكري الذي يملي على النص أسئلته.</p>
-                  <p class="nqd-more__q"><strong>سؤال الناقد:</strong> ما الأسئلة التي كان العصر يطرحها؟ وكيف أجاب النص عنها أو تأخر عنها؟</p>
-                  <p><strong>مثال:</strong> ظهور طلائع النهضة الشعرية مع طلائع الثورة العرابية.</p>
-                </article>
-
-                <aside class="nqd-caution">
-                  <span class="nqd-caution__mark" aria-hidden="true">!</span>
-                  <p>تنبيه منهجي: ارتبط «العرق» عند تين في القرن التاسع عشر بالاستعدادات الفطرية والوراثية، ثم تجاوز النقد الحديث نزعته الحتمية ووسعه ليشمل الموروث الثقافي واللغوي المشترك. والمنهج التاريخي لا يختزل النص في سياقه، بل يرى النص فاعلا يعيد صياغة سياقه بدوره.</p>
-                </aside>
-              </div>
-            </details>
-          </div>
-        </section>
-
-        <section class="nqd-station" id="application">
-          <div class="nqd-shell">
-            <header class="nqd-station__head" data-reveal>
-              <p class="nqd-station__meta"><span class="nqd-station__num">04</span><span class="nqd-eyebrow">التطبيق</span></p>
-              <h2>«الساعاتي»: حلقة بين عصرين</h2>
-              <p class="nqd-station__lead">العقاد يقرأ شعر محمود صفوت الساعاتي ليحدد موقع النهضة الشعرية من الثورة العرابية، كما نقله سيد قطب في فصل «المنهج التاريخي».</p>
-            </header>
-
-            <div class="nqd-stage nqd-stage--app" data-reveal>
-              <article class="nqd-taha nqd-taha--quote">
-                <p class="nqd-kicker">نموذج تطبيقي · عباس محمود العقاد</p>
-                <h3>البيئة ضرورية في نقد كل شعر</h3>
-                <p class="nqd-taha__line">«ومعرفة البيئة ضرورية في نقد كل شعر، في كل أمة، في كل جيل» — نقلها سيد قطب عن مقدمة العقاد.</p>
-                <p class="nqd-taha__meta">العقاد · «شعراء مصر وبيئاتهم في الجيل الماضي»</p>
-              </article>
-            </div>
-
-            <div class="nqd-bundle">
-              <div class="nqd-bundle__deck">
-                <article class="nqd-bundle__card" style="--i:0">
-                  <span class="nqd-bundle__num">01</span>
-                  <span class="nqd-bundle__label">البيئة</span>
-                  <p>«بيئات مختلفات» تجمعها العربية وحدها، ويتفاوت التعليم فيها بين الديني والعصري.</p>
-                </article>
-                <article class="nqd-bundle__card" style="--i:1">
-                  <span class="nqd-bundle__num">02</span>
-                  <span class="nqd-bundle__label">الزمان</span>
-                  <p>من ركود ما بعد الدولة العباسية إلى عهد محمد علي والحملة الفرنسية، ثم الثورة العرابية.</p>
-                </article>
-                <article class="nqd-bundle__card" style="--i:2">
-                  <span class="nqd-bundle__num">03</span>
-                  <span class="nqd-bundle__label">العرق</span>
-                  <p>ميراث البيان والبديع: جيل يعد النظم واجبا، ودواوينه كراسات تطبيق.</p>
-                </article>
-              </div>
-            </div>
-
-            <details class="nqd-more">
-              <summary>التفصيل والاقتباسات</summary>
-              <div class="nqd-more__inner">
-                <p>كيف يصبح المنهج التاريخي أداة قراءة لا مجرد مصطلح؟ نقرأ شعر الساعاتي في ضوء بيئته وزمانه، ثم نقارنه بجيله لنحدد موقعه بين طائفتين: العروضيين والمطبوعين.</p>
-
-                <div class="nqd-reading">
-                  <p class="nqd-kicker">قراءة العقاد · ضمن فصل سيد قطب</p>
-                  <h3>حلقة الاتصال بين الشعراء العروضيين والمحدثين</h3>
-                  <p class="nqd-reading__note">نقل عن العقاد بتعليق سيد قطب؛ الاقتباسات حرفية، والشرح من إعداد المشروع.</p>
-                  <p class="nqd-annotated">يقرأ العقاد حركة الشعر المصري بوصفها أثرا لحدث تاريخي؛ فطلائع <button class="nqd-ref" type="button" data-tip="الزمان: لحظة تحول جماعي في الشعر المصري، لا تقرأ بمعزل عن الحدث السياسي الذي فتحها." aria-describedby="nqd-floating-tip">النهضة الشعرية</button> ظهرت مع طلائع <button class="nqd-ref" type="button" data-tip="الزمان عند تين: حدث جماعي يفتح مرحلة جديدة، ويطرح على الشعر أسئلته." aria-describedby="nqd-floating-tip">الثورة العرابية</button>، بعد <button class="nqd-ref" type="button" data-tip="الزمان: مرحلة طويلة أصابت الشعر العربي كله؛ فالنهضة تقاس بما سبقها لا بمعزل عنه." aria-describedby="nqd-floating-tip">ركود</button> أصاب الشعر العربي كله في أعقاب الدولة العباسية. وفي هذا السياق يضع الساعاتي <button class="nqd-ref" type="button" data-tip="العرق: ميراث لغوي وثقافي متصل يربط جيل الساعاتي بمن قبله، وإن اختلفت الأزمان." aria-describedby="nqd-floating-tip">حلقة اتصال</button> بين <button class="nqd-ref" type="button" data-tip="البيئة: جيل تعليمي نشأ على العروض والبيان والبديع، فصارت الصنعة عنده واجبا مؤسسيا." aria-describedby="nqd-floating-tip">العروضيين</button> و<button class="nqd-ref" type="button" data-tip="العرق: أصحاب السليقة يستندون إلى استعداد لغوي أصيل، لا إلى قواعد الدراسة وحدها." aria-describedby="nqd-floating-tip">المطبوعين</button>: أولئك الذين يعدون النظم واجبا على من درس العروض والبيان والبديع، وهؤلاء أصحاب <button class="nqd-ref" type="button" data-tip="العرق في قراءته الثقافية: طبع لغوي موروث يدعي أصحابه أنه لا يكتسب بالصنعة." aria-describedby="nqd-floating-tip">السليقة</button> الذين انتصر الساعاتي لطريقتهم في مهاجمته <button class="nqd-ref" type="button" data-tip="البيئة: وسط مؤسسي تعليمي صار خصما للشعراء المطبوعين في هذا الجيل." aria-describedby="nqd-floating-tip">النحاة</button>.</p>
-                  <p class="nqd-reading__hint"><span></span> مرر أو اضغط على الكلمات المميزة</p>
-                  <p class="nqd-more__caption">العقاد · «شعراء مصر وبيئاتهم في الجيل الماضي» · نقلا عن سيد قطب</p>
-                </div>
-
-                <aside class="nqd-lens">
-                  <p class="nqd-kicker">عدسة المنهج</p>
-                  <h3>ما الذي نراه؟</h3>
-                  <div class="nqd-lens__rows">
-                    <div class="nqd-lens__row">
-                      <span>البيئة</span>
-                      <p>بيئات مصر المختلفات، وتفاوت درجة التعليم ونوعه بين الديني والعصري.</p>
-                    </div>
-                    <div class="nqd-lens__row">
-                      <span>الزمان</span>
-                      <p>ركود بعد الدولة العباسية، ثم عهد محمد علي، ثم الثورة العرابية: ثلاث طبقات يفصل بينها الحدث التاريخي.</p>
-                    </div>
-                    <div class="nqd-lens__row">
-                      <span>العرق <small>ثقافيا</small></span>
-                      <p>ميراث العربية والبيان والبديع، ولغة جامعة لا صلة بين البيئات غيرها.</p>
-                    </div>
-                  </div>
-                  <p class="nqd-lens__result">والتفريق الزماني بين المتقدمين على الثورة العرابية واللاحقين بها ميسور، ولكنه تفريق لا معنى له إن لم يكن مصحوبا بسمات فنية.</p>
-                </aside>
-
-                <div class="nqd-timeline">
-                  <div class="nqd-timeline__head">
-                    <div>
-                      <p class="nqd-kicker">خط الزمن</p>
-                      <h3>محطات في تحقيب الشعر المصري</h3>
-                    </div>
-                    <p>اختر محطة لقراءة أثرها في النص.</p>
-                  </div>
-                  <div class="nqd-timeline__tabs" role="tablist" aria-label="محطات في تحقيب الشعر المصري">
-                    <button class="nqd-tab" id="nqd-tab-abbasi" type="button" role="tab" aria-selected="true" aria-controls="nqd-panel-abbasi" tabindex="0">
-                      <span class="nqd-tab__year">العباسي</span>
-                      <span class="nqd-tab__label">الركود</span>
-                    </button>
-                    <button class="nqd-tab" id="nqd-tab-mohamedali" type="button" role="tab" aria-selected="false" aria-controls="nqd-panel-mohamedali" tabindex="-1">
-                      <span class="nqd-tab__year">محمد علي</span>
-                      <span class="nqd-tab__label">الطبقة الشعرية</span>
-                    </button>
-                    <button class="nqd-tab" id="nqd-tab-orudiyin" type="button" role="tab" aria-selected="false" aria-controls="nqd-panel-orudiyin" tabindex="-1">
-                      <span class="nqd-tab__year">العروضيون</span>
-                      <span class="nqd-tab__label">جيل الصنعة</span>
-                    </button>
-                    <button class="nqd-tab" id="nqd-tab-1881" type="button" role="tab" aria-selected="false" aria-controls="nqd-panel-1881" tabindex="-1">
-                      <span class="nqd-tab__year">1881</span>
-                      <span class="nqd-tab__label">الثورة العرابية</span>
-                    </button>
-                    <button class="nqd-tab" id="nqd-tab-matbuun" type="button" role="tab" aria-selected="false" aria-controls="nqd-panel-matbuun" tabindex="-1">
-                      <span class="nqd-tab__year">المطبوعون</span>
-                      <span class="nqd-tab__label">شعر السليقة</span>
-                    </button>
-                  </div>
-                  <div class="nqd-timeline__panels">
-                    <div class="nqd-timeline__panel" id="nqd-panel-abbasi" role="tabpanel" aria-labelledby="nqd-tab-abbasi">
-                      <div class="nqd-panel__year">العباسي</div>
-                      <div class="nqd-panel__content">
-                        <h4>الركود</h4>
-                        <p>لم تسبق النهضة نهضة مذكورة بعد الركود الذي أصاب الشعر العربي كله في أعقاب الدولة العباسية.</p>
-                        <ul class="nqd-factors">
-                          <li>الزمان: ركود طويل</li>
-                          <li>العرق: ميراث الصنعة</li>
-                          <li>البيئة: بيئات متباعدة</li>
-                        </ul>
-                        <p class="nqd-panel__method"><span>أثر المنهج</span>  النهضة تقاس بما قبلها؛ فلا نهضة بلا ركود يسبقها.</p>
-                      </div>
-                    </div>
-                    <div class="nqd-timeline__panel" id="nqd-panel-mohamedali" role="tabpanel" aria-labelledby="nqd-tab-mohamedali" hidden>
-                      <div class="nqd-panel__year">محمد علي</div>
-                      <div class="nqd-panel__content">
-                        <h4>الطبقة الشعرية</h4>
-                        <p>ولم يرتفع بأحسن شعره وأجوده إلى أعلى من الطبقة التي بلغها الشعراء في عهده، بل في عهد محمد علي والحملة الفرنسية.</p>
-                        <p class="nqd-panel__method"><span>أثر المنهج</span>  المقارنة بجيل سابق تحدد القيمة، لا الإعجاب المنفرد.</p>
-                      </div>
-                    </div>
-                    <div class="nqd-timeline__panel" id="nqd-panel-orudiyin" role="tabpanel" aria-labelledby="nqd-tab-orudiyin" hidden>
-                      <div class="nqd-panel__year">العروضيون</div>
-                      <div class="nqd-panel__content">
-                        <h4>جيل الصنعة</h4>
-                        <p>كانوا يعتبرون النظم حقا أو واجبا على كل من تعلم العروض، ودرس البيان والبديع... فكانت دواوينهم أشبه شيء بكراسات التطبيق في معاهد التعليم.</p>
-                      </div>
-                    </div>
-                    <div class="nqd-timeline__panel" id="nqd-panel-1881" role="tabpanel" aria-labelledby="nqd-tab-1881" hidden>
-                      <div class="nqd-panel__year" dir="ltr">1881</div>
-                      <div class="nqd-panel__content">
-                        <h4>الثورة العرابية</h4>
-                        <p>ظهرت طلائع النهضة الشعرية في مصر حين ظهرت فيها طلائع الثورة التي عرفت بعد باسم الثورة العرابية.</p>
-                      </div>
-                    </div>
-                    <div class="nqd-timeline__panel" id="nqd-panel-matbuun" role="tabpanel" aria-labelledby="nqd-tab-matbuun" hidden>
-                      <div class="nqd-panel__year">المطبوعون</div>
-                      <div class="nqd-panel__content">
-                        <h4>شعر السليقة</h4>
-                        <p>«بدأ الخلاف بين شعر الصنعة وشعر السليقة، أو بين النحاة والشعراء المطبوعين»؛ وأجاب الساعاتي: «وَما أَنا إِلّا شاعِرٌ ذو طَبيعَةٍ / وَلَسْتُ بِسَرّاقٍ كَبَعْضِ الأَعاجِمِ».</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="nqd-summary">
-                  <div class="nqd-summary__head">
-                    <p class="nqd-eyebrow">حصيلة القراءة</p>
-                    <h3>ما الذي كشفه التطبيق؟</h3>
-                  </div>
-                  <div class="nqd-summary__grid">
-                    <article>
-                      <span>01</span>
-                      <h4>البيئة تمنح المادة</h4>
-                      <p>«بيئات مختلفات» لا تجمعها صلة غير العربية؛ فاختلاف التعليم يفسر اختلاف الذوق واللغة.</p>
-                    </article>
-                    <article>
-                      <span>02</span>
-                      <h4>الزمان يمنح الأسئلة</h4>
-                      <p>الثورة العرابية حد زمني، لكن العقاد يشترط اقترانه بسمة فنية تميز العروضي من المطبوع.</p>
-                    </article>
-                    <article>
-                      <span>03</span>
-                      <h4>العرق يمنح اللغة</h4>
-                      <p>ميراث البيان والبديع يفسر إكثار الساعاتي من التجنيس والتورية والمطابقة والمواربة «على عادة أهل زمانه».</p>
-                    </article>
-                  </div>
-                </div>
-              </div>
-            </details>
-
-            <div class="nqd-floating-tip" id="nqd-floating-tip" role="tooltip" aria-hidden="true"></div>
-          </div>
-        </section>
-
-        <section class="nqd-station" id="verse">
-          <div class="nqd-shell">
-            <header class="nqd-station__head" data-reveal>
-              <p class="nqd-station__meta"><span class="nqd-station__num">05</span><span class="nqd-eyebrow">النص</span></p>
-              <h2>«سفح الدموع»: بيت يقرأ بثلاثية تين</h2>
-              <p class="nqd-station__lead">من قصيدة الساعاتي في مدح النبي ﷺ، أتى فيها على مئة وخمسين نوعا من البديع، واستهلها ببراعة استهلال.</p>
-            </header>
-
-            <div class="nqd-stage nqd-stage--verse" data-reveal>
-              <p class="nqd-verse__kicker">محمود صفوت الساعاتي — مديح نبوي</p>
-              <p class="nqd-verse__line">سَفْحُ الدُّموعِ لِذِكْرِ السَّفْحِ وَالعَلَمِ</p>
-              <p class="nqd-verse__line">أَبْدى البَراعَةَ في اسْتِهْلالِهِ بِدَمِ</p>
-              <p class="nqd-verse__note">بيت واحد، لكنه يحمل ثلاث دلالات يفتحها المنهج التاريخي.</p>
-            </div>
-
-            <div class="nqd-stage nqd-stage--verse nqd-stage--verse-sm" data-reveal>
-              <p class="nqd-verse__kicker">وفي مهاجمة النحاة</p>
-              <p class="nqd-verse__line">فَدَعْني مِنْ قَوْلِ النُّحاةِ فَإِنَّهُمْ</p>
-              <p class="nqd-verse__line">تَعَدَّوْا (لِصَرْفِ) النُّطْقِ مِنْ غَيْرِ لازِمِ</p>
-              <p class="nqd-verse__line">إِذا أَنا أَحْكَمْتُ المَعاني (خَفَضْتُهُمْ)</p>
-              <p class="nqd-verse__line">وَ(أَرْفَعُها) قَهْرًا بِقُوَّةِ (جازِمِ)</p>
-              <p class="nqd-verse__line">وَما أَنا إِلّا شاعِرٌ ذو طَبيعَةٍ</p>
-              <p class="nqd-verse__line">وَلَسْتُ بِسَرّاقٍ كَبَعْضِ الأَعاجِمِ</p>
-            </div>
-
-            <div class="nqd-triad">
-              <article class="nqd-triad__card" data-reveal>
-                <span class="nqd-triad__label">العرق</span>
-                <p>ميراث البيان والبديع: «على عادة أهل زمانه» من تجنيس وتورية ومطابقة ومواربة.</p>
-              </article>
-              <article class="nqd-triad__card" data-reveal>
-                <span class="nqd-triad__label">البيئة</span>
-                <p>مصر «بيئات مختلفات»، والنحاة وسط مؤسسي تعليمي صار خصما للشعراء المطبوعين.</p>
-              </article>
-              <article class="nqd-triad__card" data-reveal>
-                <span class="nqd-triad__label">الزمان</span>
-                <p>العهد الذي «بدأ فيه الخلاف بين شعر الصنعة وشعر السليقة»؛ فالساعاتي يقف على حد الانتقال.</p>
-              </article>
+            <div class="tab-panel" id="triad-panel-time" role="tabpanel" aria-labelledby="triad-tab-time" hidden>
+              <h3>الزمان</h3>
+              <p class="term-def">الأحداث والأفكار التي تخضع لها كل الأشياء في حركة التطور والانتقال <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+              <p><strong>سؤال الناقد:</strong> ما الأسئلة التي كان العصر يطرحها؟ وكيف أجاب النص عنها أو تأخّر عنها؟</p>
+              <p><strong>مثال:</strong> ظهور طلائع النهضة الشعرية مع طلائع الثورة العرابية.</p>
             </div>
           </div>
-        </section>
+        </div>
 
-        <section class="nqd-station" id="eval">
-          <div class="nqd-shell">
-            <header class="nqd-station__head" data-reveal>
-              <p class="nqd-station__meta"><span class="nqd-station__num">06</span><span class="nqd-eyebrow">التقويم</span></p>
-              <h2>ما يقوله المنهج، وما لا يقوله</h2>
-              <p class="nqd-station__lead">لا منهج بلا حدود؛ ودرس المنهج التاريخي يكتمل بمعرفة ما يقدمه وما يغفله.</p>
-            </header>
+        <aside class="caution-box card reveal">
+          <p><strong>تنبيه نقدي:</strong> حمل «الجنس» عند تين في القرن التاسع عشر نزعةً حتمية ووراثية، ثم حرّره النقد العربي الحديث فوسّعه إلى موروث ثقافي ولغوي مشترك؛ فالعرق في القراءة العربية أقرب إلى الذاكرة من الوراثة. والمنهج التاريخي لا يختزل النص في سياقه، بل يعدّه فاعلًا يعيد صياغة سياقه.</p>
+        </aside>
+      </section>
 
-            <div class="nqd-eval">
-              <article class="nqd-eval__card nqd-eval__card--pro" data-reveal>
-                <p class="nqd-eval__label">ما يفعله</p>
-                <p>يرد النص إلى وثيقته وسنده وسياقه، فيحمي من الانتحال، ويفسر الغامض، ويجعل الحكم النقدي قابلا للمناقشة.</p>
-              </article>
-              <article class="nqd-eval__card nqd-eval__card--con" data-reveal>
-                <p class="nqd-eval__label">ما يغفله</p>
-                <p>بنية النص الداخلية ولغته وجمالياته؛ إذ قد يختزله في ظروف إنتاجه حتى يصير مجرد وثيقة تاريخية لا عملا فنيا.</p>
-              </article>
+      <!-- 04 -->
+      <section class="station reveal" id="ijraat" data-margin="من جمع النصوص إلى الموازنة والحكم: الإجراء ليس آليًّا، بل يحتاج ذوقًا فنيًّا.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>الإجراءات</p>
+          <p class="station-num" aria-hidden="true">04</p>
+          <h2 class="station-title">خمس خطوات</h2>
+          <p class="lead">من التنظير إلى العمل: كيف يشتغل المنهج على نصّ واحد؟</p>
+        </header>
+
+        <blockquote class="quote card reveal">
+          <p>«سنجمع أولًا نصوصه في أقصى ما نستطيع من مصادره ونرتبها ترتيبًا تاريخيًّا بعد تحريرها ونسبتها إلى قائلها، وسنجمع ثانيًا آراء المتذوقين والنقاد على اختلاف عصورهم... وسندرس ثالثًا جميع الظروف التي أحاطت بتلك الأطوار وأثّرت بها... ثم الموازنة والحكم» <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+        </blockquote>
+
+        <div class="steps card reveal" data-accordion data-single="true">
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="step-trigger-1" aria-expanded="true" aria-controls="step-panel-1">
+              <span class="step-index">1</span>
+              <span class="step-title">جمع النصوص</span>
+            </button>
+            <div class="acc-panel" id="step-panel-1" role="region" aria-labelledby="step-trigger-1">
+              <p>استيفاء نصوص اللون الأدبي من أقصى مصادره المتاحة.</p>
+              <p class="side-question"><strong>السؤال:</strong> أين وصلنا نصُّ هذا اللون ومعنا رواياته؟</p>
             </div>
-
-            <p class="nqd-eval__result" data-reveal>
-              لذلك ظهرت بعده المناهج النصية، كالأسلوبية والبنيوية، لتقرأ النص في ذاته لا في ظروفه فحسب. وأفضل القراءات ما جمع بين السياق والبنية، وبين التاريخ والنص.
-            </p>
           </div>
-        </section>
-
-        <section class="nqd-station nqd-station--film" id="film">
-          <div class="nqd-shell">
-            <header class="nqd-station__head" data-reveal>
-              <p class="nqd-station__meta"><span class="nqd-station__num">07</span><span class="nqd-eyebrow">الفيلم</span></p>
-              <h2>المنهج في ثلاث دقائق ونصف</h2>
-              <p class="nqd-station__lead">مقطع مصور يشرح المنهج من مؤسسه إلى تطبيقه العربي، ثم يطبق إجراءاته على بيت من المعلقة.</p>
-            </header>
-
-            <figure class="nqd-film" data-reveal>
-              <video controls preload="metadata" playsinline poster="images/film-poster.jpg">
-                <source src="media/nqd-film.mp4" type="video/mp4">
-                متصفحك لا يدعم تشغيل الفيديو. <a href="media/nqd-film.mp4">حمل المقطع</a>.
-              </video>
-              <figcaption>إعداد: جاسم الفارسي باستعمال الذكاء الاصطناعي.</figcaption>
-            </figure>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="step-trigger-2" aria-expanded="false" aria-controls="step-panel-2">
+              <span class="step-index">2</span>
+              <span class="step-title">التحرير والنسبة</span>
+            </button>
+            <div class="acc-panel" id="step-panel-2" role="region" aria-labelledby="step-trigger-2" hidden>
+              <p>تحرير النص من تصحيفه، ونسبته إلى قائله بجمع الروايات وتمحيصها.</p>
+              <p class="side-question"><strong>مثال:</strong> تثبّت نسبة أبيات لامرئ القيس؛ وهنا يحتاج العمل إلى ذوقٍ يفرّق شعره من غيره <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+            </div>
           </div>
-        </section>
-
-        <section class="nqd-station nqd-station--lab" id="lab">
-          <div class="nqd-shell">
-            <header class="nqd-station__head" data-reveal>
-              <p class="nqd-station__meta"><span class="nqd-station__num">08</span><span class="nqd-eyebrow">المختبر</span></p>
-              <h2>صنف الدليل على ثلاثية تين</h2>
-              <p class="nqd-station__lead">تسع بطاقات، وثلاثة عوامل: صنف الدليل بنفسك.</p>
-            </header>
-
-            <div class="nqd-stage nqd-stage--compact" data-reveal>
-              <p class="nqd-stage__note">ثلاثة عوامل · تسع بطاقات · تصنيف واحد</p>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="step-trigger-3" aria-expanded="false" aria-controls="step-panel-3">
+              <span class="step-index">3</span>
+              <span class="step-title">آراء النقاد</span>
+            </button>
+            <div class="acc-panel" id="step-panel-3" role="region" aria-labelledby="step-trigger-3" hidden>
+              <p>جمع أحكام المتذوقين والنقاد عبر العصور، لا للترجيح فحسب، بل لأن حكم كل عصر وثيقةٌ على ذوقه.</p>
+              <p class="side-question"><strong>السؤال:</strong> بمَ حكم أبناء العصر على نصّه؟ ولماذا؟</p>
             </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="step-trigger-4" aria-expanded="false" aria-controls="step-panel-4">
+              <span class="step-index">4</span>
+              <span class="step-title">الظروف</span>
+            </button>
+            <div class="acc-panel" id="step-panel-4" role="region" aria-labelledby="step-trigger-4" hidden>
+              <p>دراسة الظروف السياسية والاجتماعية والفكرية المحيطة بالنص وصاحبه.</p>
+              <p class="side-question"><strong>السؤال:</strong> أيّ شبكة عللٍ اجتماعية وتاريخية تجعل هذا النص ممكنًا؟</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="step-trigger-5" aria-expanded="false" aria-controls="step-panel-5">
+              <span class="step-index">5</span>
+              <span class="step-title">الموازنة والحكم</span>
+            </button>
+            <div class="acc-panel" id="step-panel-5" role="region" aria-labelledby="step-trigger-5" hidden>
+              <p>موازنة النصوص بعضها ببعض، ووضع الحكم الفني إلى جانب أحكام التاريخ، دون أن يُعطى قيمة أكثر من أمثاله <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+              <p class="side-question"><strong>السؤال:</strong> ما موقع هذا النص من حركة أدبه؟</p>
+            </div>
+          </div>
+        </div>
 
-            <details class="nqd-more">
-              <summary>التفصيل والاقتباسات</summary>
-              <div class="nqd-more__inner">
-                <p>أمامك تسع بطاقات مستخرجة من قراءة العقاد لشعر الساعاتي. اقرأ كل دليل، ثم صنفه: هل يعود إلى العرق أم البيئة أم الزمان؟ بعد كل اختيار يظهر التفسير وتقفل البطاقة. لا سحب ولا إفلات؛ انقر فحسب.</p>
-              </div>
-            </details>
+        <div class="prose">
+          <p>والإجراء ليس آليًّا: تحرير النصوص نفسُه يلزمه ذوقٌ فنّي؛ ولهذا قال سيد قطب إن المنهج التاريخي «محيطه — فيما عدا ذات العمل الأدبي — أوسع وأشمل» <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+        </div>
+      </section>
 
-            <div class="nqd-lab">
-              <div class="nqd-lab__bar">
-                <span id="nqd-lab-progress-text">0 / 9</span>
-                <div class="nqd-lab__track" role="progressbar" aria-label="تقدم تصنيف البطاقات" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0">
-                  <i id="nqd-lab-progress-fill"></i>
-                </div>
-                <div class="nqd-lab__steps" id="nqd-lab-steps" aria-hidden="true">
-                  <span class="nqd-lab__step"></span>
-                  <span class="nqd-lab__step"></span>
-                  <span class="nqd-lab__step"></span>
-                  <span class="nqd-lab__step"></span>
-                  <span class="nqd-lab__step"></span>
-                  <span class="nqd-lab__step"></span>
-                  <span class="nqd-lab__step"></span>
-                  <span class="nqd-lab__step"></span>
-                  <span class="nqd-lab__step"></span>
-                </div>
-              </div>
+      <!-- 05 -->
+      <section class="station reveal" id="ruwad" data-margin="الاستقبال العربي نقلٌ وإعادة تركيب: من تطبيق طه حسين إلى تنظير مندور وتاريخ شوقي ضيف.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>الرواد العرب</p>
+          <p class="station-num" aria-hidden="true">05</p>
+          <h2 class="station-title">من التطبيق إلى التنظير</h2>
+          <p class="lead">لم يكن الاستقبال العربي نقلًا حرفيًّا، بل إعادةَ تركيبٍ للمنهج في أسئلة التراث.</p>
+        </header>
 
-              <p class="nqd-lab__loading" id="nqd-lab-loading" role="status">جار تحميل بطاقات المختبر…</p>
-              <p class="nqd-lab__error" id="nqd-lab-error" role="alert" hidden>تعذر تحميل بطاقات المختبر الآن. تحقق من اتصالك ثم أعد المحاولة.</p>
+        <div class="accordion card reveal" data-accordion data-single="true">
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="pioneer-trigger-1" aria-expanded="true" aria-controls="pioneer-panel-1">
+              <span class="pioneer-name">طه حسين (1889–1973)</span>
+              <span class="pioneer-tag">التطبيق</span>
+            </button>
+            <div class="acc-panel" id="pioneer-panel-1" role="region" aria-labelledby="pioneer-trigger-1">
+              <p>بدأ تطبيقه في «ذكرى أبي العلاء» (1914)، ثم خرج على المنهج في «في الشعر الجاهلي» (1926) مشكِّكًا في كثير من الشعر المنسوب إلى الجاهلية.</p>
+              <blockquote class="quote quote--inline">
+                <p>«أبو العلاء ثمرة من ثمرات عصره، قد عمل في إنضاجها الزمان والمكان والحال السياسية والاجتماعية»</p>
+                <footer>— من مقدمة «ذكرى أبي العلاء» <a class="cite" href="sources.html#s1" aria-label="المصدر 1">[١]</a>، نقلًا عن سيد قطب <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</footer>
+              </blockquote>
+              <blockquote class="quote quote--inline">
+                <p>«أريد أن أصطنع في الأدب هذا المنهج الفلسفي الذي استحدثه ديكارت... فلنصطنع هذا المنهج حين نريد أن نتناول أدبنا العربي القديم وتاريخه بالبحث والاستقصاء» <a class="cite" href="sources.html#s2" aria-label="المصدر 2">[٢]</a> نقلًا عن <a class="cite" href="sources.html#s11" aria-label="المصدر 11، صفحة 22">[١١، ص22]</a>.</p>
+              </blockquote>
+              <p>وسيد قطب يلاحظ أنه أخذ من ديكارت مبدأ الشك دون طريقته، ثم «مال ميلًا قويًّا إلى أن يعتبرها نتائج حاسمة»، وهي إحدى مخاطر المنهج <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="pioneer-trigger-2" aria-expanded="false" aria-controls="pioneer-panel-2">
+              <span class="pioneer-name">عباس محمود العقاد (1889–1964)</span>
+              <span class="pioneer-tag">التطبيق الممزوج</span>
+            </button>
+            <div class="acc-panel" id="pioneer-panel-2" role="region" aria-labelledby="pioneer-trigger-2" hidden>
+              <p>«شعراء مصر وبيئاتهم في الجيل الماضي» (ط1 1937، ط3 1958) نموذجٌ يمزج المناهج الثلاثة، وللدراسة التاريخية فيه أثرٌ بارز في تحليل البيئة وعواملها؛ ومنه أخذ سيد قطب نموذجه التطبيقي <a class="cite" href="sources.html#s4" aria-label="المصدر 4">[٤]</a> <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="pioneer-trigger-3" aria-expanded="false" aria-controls="pioneer-panel-3">
+              <span class="pioneer-name">محمد مندور (1907–1965)</span>
+              <span class="pioneer-tag">التنظير</span>
+            </button>
+            <div class="acc-panel" id="pioneer-panel-3" role="region" aria-labelledby="pioneer-trigger-3" hidden>
+              <p>نظّر للمنهج في مقال «المنهج التاريخي في دراسة الأدب» (1957)، وترجم لانسون وماييه («منهج البحث في الأدب واللغة»، 1946). وهو الذي يقرر أن «الحس التاريخي هو حس الفروق» <a class="cite" href="sources.html#s5" aria-label="المصدر 5، صفحة 37">[٥، ص37]</a>.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="pioneer-trigger-4" aria-expanded="false" aria-controls="pioneer-panel-4">
+              <span class="pioneer-name">شوقي ضيف (1910–2005)</span>
+              <span class="pioneer-tag">الإجراء والتاريخ</span>
+            </button>
+            <div class="acc-panel" id="pioneer-panel-4" role="region" aria-labelledby="pioneer-trigger-4" hidden>
+              <p>جمع في «البحث الأدبي» قواعد البحث ومناهجه ومصادره، وفي «تاريخ الأدب العربي» (عشرة أجزاء، 1960–1995) أرخ للأدب العربي بعين المؤرخ <a class="cite" href="sources.html#s9" aria-label="المصدر 9">[٩]</a>؛ ويعدّه سيد قطب في طبقة المتخرجين الذين نهجوا المنهج التاريخي <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="pioneer-trigger-5" aria-expanded="false" aria-controls="pioneer-panel-5">
+              <span class="pioneer-name">إحسان عباس (1920–2003)</span>
+              <span class="pioneer-tag">امتداد الدرس التاريخي</span>
+            </button>
+            <div class="acc-panel" id="pioneer-panel-5" role="region" aria-labelledby="pioneer-trigger-5" hidden>
+              <p>«تاريخ النقد الأدبي عند العرب» (ط1 1971، ط4 1983) مرجعٌ في تاريخ النقد عند العرب <a class="cite" href="sources.html#s10" aria-label="المصدر 10">[١٠]</a>؛ ويُقرأ عمله في امتداد الدرس التاريخي للأدب لا في تطبيق الثلاثية حرفيًّا.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="pioneer-trigger-6" aria-expanded="false" aria-controls="pioneer-panel-6">
+              <span class="pioneer-name">سيد قطب (1906–1966)</span>
+              <span class="pioneer-tag">شاهد المنهج</span>
+            </button>
+            <div class="acc-panel" id="pioneer-panel-6" role="region" aria-labelledby="pioneer-trigger-6" hidden>
+              <p>«النقد الأدبي: أصوله ومناهجه» (1948؛ ط5 1983) فصل مستقل عن «المنهج التاريخي» (ص165–206) يحصر إجراءاته ومخاطره، وينقل نموذج العقاد في الساعاتي؛ وهو مصدرنا الأول في وصف المنهج <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-              <div class="nqd-lab__grid" id="nqd-lab-grid"></div>
+      <!-- 06 -->
+      <section class="station reveal" id="tathbiq" data-margin="العقاد يقرأ الساعاتي بثلاثية تين: بيئات مصر المختلفات، وزمن الثورة العرابية، وميراث البيان والبديع.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>التطبيق</p>
+          <p class="station-num" aria-hidden="true">06</p>
+          <h2 class="station-title">العقاد يقرأ الساعاتي</h2>
+          <p class="lead">كيف يتحوّل المنهج إلى أداة قراءة؟ النموذج الذي نقله سيد قطب عن العقاد.</p>
+        </header>
 
-              <div class="nqd-lab__footer">
-                <p class="nqd-lab__complete" id="nqd-lab-complete" role="status" hidden>أتممت التصنيف كاملا. أعد المحاولة لخلط البطاقات من جديد.</p>
-                <button class="nqd-btn nqd-btn--outline" type="button" id="nqd-lab-reset">أعد المحاولة</button>
+        <blockquote class="quote card reveal">
+          <p>«ومعرفة البيئة ضرورية في نقد كل شعر، في كل أمة، في كل جيل. ولكنها ألزم في مصر على التخصيص، وألزم من ذلك في جيلها الماضي على الأخص؛ لأن مصر قد اشتملت... على بيئات مختلفات لا تجمع بينها صلة من صلات الثقافة غير العربية»</p>
+          <footer>— العقاد <a class="cite" href="sources.html#s4" aria-label="المصدر 4">[٤]</a> نقلًا عن <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</footer>
+        </blockquote>
+
+        <div class="lens-grid">
+          <article class="lens-card card reveal">
+            <span class="lens-label">البيئة</span>
+            <p>بيئات مصر المختلفات، وتفاوت درجة التعليم ونوعه بين الديني والعصري، فاختلف الذوق واللغة.</p>
+          </article>
+          <article class="lens-card card reveal">
+            <span class="lens-label">الزمان</span>
+            <p>ركود بعد الدولة العباسية، ثم عهد محمد علي والحملة الفرنسية، ثم الثورة العرابية: ثلاث طبقات يفصل بينها الحدث.</p>
+          </article>
+          <article class="lens-card card reveal">
+            <span class="lens-label">العرق</span>
+            <p>ميراث العربية والبيان والبديع: لغةٌ جامعة لا صلة بين البيئات غيرها.</p>
+          </article>
+        </div>
+
+        <div class="chooser card reveal" data-chooser>
+          <p class="block-label">خط زمني تفاعلي · تحقيب الشعر المصري</p>
+          <div class="chooser-buttons" role="group" aria-label="محطات تحقيب الشعر المصري">
+            <button class="chooser-btn" type="button" data-panel="ur-abbasi" aria-expanded="true" aria-controls="ur-abbasi">العباسي</button>
+            <button class="chooser-btn" type="button" data-panel="ur-mohamedali" aria-expanded="false" aria-controls="ur-mohamedali">محمد علي</button>
+            <button class="chooser-btn" type="button" data-panel="ur-orudiyin" aria-expanded="false" aria-controls="ur-orudiyin">العروضيون</button>
+            <button class="chooser-btn" type="button" data-panel="ur-1881" aria-expanded="false" aria-controls="ur-1881">1881 — الثورة العرابية</button>
+            <button class="chooser-btn" type="button" data-panel="ur-matbuun" aria-expanded="false" aria-controls="ur-matbuun">المطبوعون</button>
+          </div>
+          <div class="chooser-panels">
+            <div class="chooser-panel" id="ur-abbasi">
+              <p class="chooser-panel-title">العباسي</p>
+              <p>لم تسبق النهضة نهضة مذكورة بعد الركود الذي أصاب الشعر العربي كله في أعقاب الدولة العباسية.</p>
+              <p class="method-effect"><strong>أثر المنهج:</strong> النهضة تُقاس بما قبلها. <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a></p>
+            </div>
+            <div class="chooser-panel" id="ur-mohamedali" hidden>
+              <p class="chooser-panel-title">محمد علي</p>
+              <p>لم يرتفع الساعاتي بأحسن شعره إلى أعلى من الطبقة التي بلغها الشعراء في عهد محمد علي والحملة الفرنسية.</p>
+              <p class="method-effect"><strong>أثر المنهج:</strong> المقارنة بجيل سابق تحدد القيمة. <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a></p>
+            </div>
+            <div class="chooser-panel" id="ur-orudiyin" hidden>
+              <p class="chooser-panel-title">العروضيون</p>
+              <p>كانوا يعتبرون النظم حقًّا أو واجبًا على كل من تعلّم العروض ودرس البيان والبديع، فكانت دواوينهم أشبه شيء بكراسات التطبيق في معاهد التعليم. <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a></p>
+            </div>
+            <div class="chooser-panel" id="ur-1881" hidden>
+              <p class="chooser-panel-title">1881 — الثورة العرابية</p>
+              <p>ظهرت طلائع النهضة الشعرية في مصر حين ظهرت فيها طلائع الثورة التي عُرفت بعد باسم الثورة العرابية. <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a></p>
+            </div>
+            <div class="chooser-panel" id="ur-matbuun" hidden>
+              <p class="chooser-panel-title">المطبوعون</p>
+              <p>«بدأ الخلاف بين شعر الصنعة وشعر السليقة، أو بين النحاة والشعراء المطبوعين»؛ وأجاب الساعاتي: «وما أنا إلا شاعرٌ ذو طبيعة / ولستُ بسرّاق كبعض الأعاجم». <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a></p>
+            </div>
+          </div>
+        </div>
+
+        <blockquote class="quote card reveal">
+          <p>«والتفريق الزماني بين المتقدمين على الثورة العرابية واللاحقين بها ميسور، ولكنه تفريق لا معنى له إن لم يكن مصحوبًا بسمات فنية»؛ ولهذا لم يجد العقاد سمةً أفصح من تسمية الأولين «العروضيين» والآخرين «المطبوعين» <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+        </blockquote>
+      </section>
+
+      <!-- 07 -->
+      <section class="station reveal" id="safh" data-margin="بيتٌ واحد من «سفح الدموع» يقف على حدّ الانتقال بين شعر الصنعة وشعر السليقة.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>النص</p>
+          <p class="station-num" aria-hidden="true">07</p>
+          <h2 class="station-title">«سفح الدموع»</h2>
+          <p class="lead">بيتٌ من مديح نبوي، أتى فيه الساعاتي على مئة وخمسين نوعًا من البديع، واستهله ببراعة استهلال.</p>
+        </header>
+
+        <div class="poet-card card reveal">
+          <p><strong>محمود صفوت الساعاتي</strong> (1241–1298هـ / 1825–1880م) <a class="cite" href="sources.html#s12" aria-label="المصدر 12">[١٢]</a> — شاعر مصري، عاش على تخوم الانتقال بين شعر الصنعة وشعر السليقة.</p>
+        </div>
+
+        <figure class="verse-hero card reveal">
+          <blockquote>
+            <p>سَفْحُ الدُّموعِ لِذِكْرِ السَّفْحِ وَالعَلَمِ / أَبْدى البَراعَةَ في اسْتِهلالِهِ بِدَمِ</p>
+          </blockquote>
+          <figcaption><a class="cite" href="sources.html#s4" aria-label="المصدر 4">[٤]</a> نقلًا عن <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</figcaption>
+        </figure>
+
+        <div class="tabs card reveal">
+          <p class="block-label">عدسات قراءة البيت</p>
+          <div class="tablist" role="tablist" aria-label="عدسات قراءة البيت">
+            <button class="tab" id="verse-tab-race" type="button" role="tab" aria-selected="true" aria-controls="verse-panel-race">العرق</button>
+            <button class="tab" id="verse-tab-milieu" type="button" role="tab" aria-selected="false" aria-controls="verse-panel-milieu" tabindex="-1">البيئة</button>
+            <button class="tab" id="verse-tab-time" type="button" role="tab" aria-selected="false" aria-controls="verse-panel-time" tabindex="-1">الزمان</button>
+          </div>
+          <div class="tab-panels">
+            <div class="tab-panel" id="verse-panel-race" role="tabpanel" aria-labelledby="verse-tab-race">
+              <p>ميراث البيان والبديع: التجنيس والتورية والمطابقة والمواربة «على عادة أهل زمانه».</p>
+            </div>
+            <div class="tab-panel" id="verse-panel-milieu" role="tabpanel" aria-labelledby="verse-tab-milieu" hidden>
+              <p>مصر «بيئات مختلفات»، والنحاة وسطٌ مؤسسي تعليمي صار خصمًا للشعراء المطبوعين.</p>
+            </div>
+            <div class="tab-panel" id="verse-panel-time" role="tabpanel" aria-labelledby="verse-tab-time" hidden>
+              <p>العهد الذي «بدأ فيه الخلاف بين شعر الصنعة وشعر السليقة»، فالساعاتي يقف على حدّ الانتقال.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="poem card reveal">
+          <p class="block-label">وفي مهاجمة النحاة</p>
+          <div class="poem-lines">
+            <p class="poem-line">فَدَعْني مِنْ قَوْلِ النُّحاةِ فَإِنَّهُمْ / تَعَدَّوْا (لِصَرْفِ) النُّطْقِ مِنْ غَيْرِ لازِمِ</p>
+            <p class="poem-line">إِذا أَنا أَحْكَمْتُ المَعاني (خَفَضْتُهُمْ) / وَ(أَرْفَعُها) قَهْرًا بِقُوَّةِ (جازِمِ)</p>
+            <p class="poem-line">وَما أَنا إِلّا شاعِرٌ ذو طَبيعَةٍ / وَلَسْتُ بِسَرّاقٍ كَبَعْضِ الأَعاجِمِ</p>
+          </div>
+          <p class="poem-comment">يقف الساعاتي بين طبقتين: يلبس أزياء النحاة ثم يخرج على صفوفهم، «ويقف في عدوة الطريق بينهم وبين الطبقة التي جاءت بعدهم» <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="station reveal" id="tahqiq" data-margin="الإجراء نفسه على بيتٍ جاهلي: تحقيق النص، ثم السند، ثم البيئة، ثم المقارنة، ثم حكمٌ يقبل المراجعة.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>ورقة التحقق</p>
+          <p class="station-num" aria-hidden="true">08</p>
+          <h2 class="station-title">المنهج على بيتٍ جاهلي</h2>
+          <p class="lead">الإجراء نفسه، مطبَّقًا على مطلع معلقة امرئ القيس: كيف نتحقق من بيتٍ كُتب قبل أربعة عشر قرنًا؟</p>
+        </header>
+
+        <figure class="verse-hero verse-hero--jahili card reveal">
+          <blockquote>
+            <p>قِفا نَبكِ مِن ذِكرى حَبيبٍ وَمَنزِلِ / بِسِقطِ اللِوى بَينَ الدَخولِ فَحَومَلِ</p>
+          </blockquote>
+        </figure>
+
+        <div class="steps card reveal" data-accordion data-single="true">
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="verify-trigger-1" aria-expanded="true" aria-controls="verify-panel-1">
+              <span class="step-index">1</span>
+              <span class="step-title">تحقيق النص</span>
+            </button>
+            <div class="acc-panel" id="verify-panel-1" role="region" aria-labelledby="verify-trigger-1">
+              <p>ضبط الرواية؛ فالمعلقات وصلتنا برواة، والرواية ليست نسخًا آليًّا.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="verify-trigger-2" aria-expanded="false" aria-controls="verify-panel-2">
+              <span class="step-index">2</span>
+              <span class="step-title">توثيق السند</span>
+            </button>
+            <div class="acc-panel" id="verify-panel-2" role="region" aria-labelledby="verify-trigger-2" hidden>
+              <p>الديوان، وشروح المعلقات، ورواية الأصمعي: متى استقر البيت في المصنَّف؟</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="verify-trigger-3" aria-expanded="false" aria-controls="verify-panel-3">
+              <span class="step-index">3</span>
+              <span class="step-title">ردّ إلى البيئة</span>
+            </button>
+            <div class="acc-panel" id="verify-panel-3" role="region" aria-labelledby="verify-trigger-3" hidden>
+              <p>«سِقط اللِّوى»، و«الدَّخول»، و«حَومَل» مواضعُ في جزيرة العرب، لا تُوضع في غيرها.</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="verify-trigger-4" aria-expanded="false" aria-controls="verify-panel-4">
+              <span class="step-index">4</span>
+              <span class="step-title">المقارنة</span>
+            </button>
+            <div class="acc-panel" id="verify-panel-4" role="region" aria-labelledby="verify-trigger-4" hidden>
+              <p>الوقوف على الطلل فاتحةٌ تكرّرت في معلقاتٍ أخرى؛ فما الفرق بينه وبين نظائره؟</p>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" type="button" id="verify-trigger-5" aria-expanded="false" aria-controls="verify-panel-5">
+              <span class="step-index">5</span>
+              <span class="step-title">الحكم</span>
+            </button>
+            <div class="acc-panel" id="verify-panel-5" role="region" aria-labelledby="verify-trigger-5" hidden>
+              <p>الحكم على أصالة البيت وموضعه من تاريخ القصيدة العربية، بحكمٍ يقبل المراجعة إذا جاءت مستندات جديدة.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="caution-box question-box card reveal">
+          <p>وعند كل خطوة يبقى سؤال طه حسين معلّقًا: مَن روى هذا البيت؟ ومتى استقرّ في الديوان؟ <a class="cite" href="sources.html#s2" aria-label="المصدر 2">[٢]</a></p>
+          <p>وسيد قطب يحذّر من «الاستقراء الناقص»: أن تُبنى الأحكام على الحوادث البارزة وحدها <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</p>
+        </aside>
+      </section>
+
+      <!-- 09 -->
+      <section class="station reveal" id="taqween" data-margin="لا منهج بلا حدود: المنهج التاريخي يحمي من الانتحال، لكنه قد يختزل النص في ظروف إنتاجه.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>التقويم</p>
+          <p class="station-num" aria-hidden="true">09</p>
+          <h2 class="station-title">ما يفعله المنهج وما يغفله</h2>
+          <p class="lead">لا منهج بلا حدود؛ ودرسُ المنهج يكتمل بمعرفة ما يقدّمه وما يؤجّله.</p>
+        </header>
+
+        <div class="two-col">
+          <article class="eval-card eval-card--pro card reveal">
+            <p class="eval-label">ما يفعله</p>
+            <p>يردّ النص إلى وثيقته وسنده وسياقه، فيحمي من الانتحال، ويفسر الغامض، ويجعل الحكم النقدي قابلًا للمناقشة.</p>
+          </article>
+          <article class="eval-card eval-card--con card reveal">
+            <p class="eval-label">ما يغفله</p>
+            <p>بنية النص الداخلية ولغته وجمالياته؛ إذ قد يختزله في ظروف إنتاجه حتى يصير وثيقةً تاريخية لا عملًا فنيًّا.</p>
+          </article>
+        </div>
+
+        <div class="risks">
+          <p class="block-label">مخاطر المنهج</p>
+          <div class="accordion card reveal" data-accordion data-single="true">
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" id="risk-trigger-1" aria-expanded="true" aria-controls="risk-panel-1">
+                <span class="step-index">1</span>
+                <span class="step-title">الاستقراء الناقص</span>
+              </button>
+              <div class="acc-panel" id="risk-panel-1" role="region" aria-labelledby="risk-trigger-1">
+                <p>«من الاستقراء الناقص الاعتماد على الحوادث البارزة والظواهر الفذّة التي لا تمثل سير الحياة الطبيعي».</p>
               </div>
             </div>
-
-            <div class="nqd-quiz" id="quiz">
-              <header class="nqd-quiz__head-section">
-                <p class="nqd-eyebrow">تقويم</p>
-                <h2>اختبر فهمك</h2>
-                <p>ستة أسئلة قصيرة تقيس فهمك للمنهج التاريخي وثلاثية تين. اختر إجابة واحدة؛ وستظهر الإجابة الصحيحة والشرح فورا.</p>
-              </header>
-
-              <p class="nqd-quiz__loading" id="nqd-quiz-loading" role="status">جار تحميل الأسئلة…</p>
-              <p class="nqd-quiz__error" id="nqd-quiz-error" role="alert" hidden>تعذر تحميل أسئلة الاختبار الآن. تحقق من اتصالك ثم أعد تحميل الصفحة.</p>
-
-              <div class="nqd-quiz__panel" id="nqd-quiz-panel" hidden>
-                <div class="nqd-quiz__head">
-                  <span class="nqd-quiz__step" id="nqd-quiz-progress">سؤال 1 من 6</span>
-                  <span class="nqd-quiz__best" id="nqd-quiz-best">أفضل نتيجة: —</span>
-                </div>
-                <div id="nqd-quiz-body">
-                  <h3 class="nqd-quiz__question" id="nqd-quiz-question" tabindex="-1"></h3>
-                  <div class="nqd-quiz__choices" id="nqd-quiz-choices"></div>
-                  <div class="nqd-quiz__feedback" id="nqd-quiz-feedback" role="status" aria-live="polite" hidden></div>
-                  <div class="nqd-quiz__actions">
-                    <button class="nqd-btn nqd-btn--primary" type="button" id="nqd-quiz-next" hidden>السؤال التالي</button>
-                  </div>
-                </div>
-                <div class="nqd-quiz__result" id="nqd-quiz-result" role="status" aria-live="polite" hidden>
-                  <p class="nqd-quiz__result-label">نتيجتك</p>
-                  <p class="nqd-quiz__result-score" id="nqd-quiz-result-score">أجبت عن 0 من 6</p>
-                  <p class="nqd-quiz__result-best" id="nqd-quiz-result-best">أفضل نتيجة: —</p>
-                  <p class="nqd-quiz__result-note" id="nqd-quiz-result-note"></p>
-                  <button class="nqd-btn nqd-btn--outline" type="button" id="nqd-quiz-restart">أعد الاختبار</button>
-                </div>
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" id="risk-trigger-2" aria-expanded="false" aria-controls="risk-panel-2">
+                <span class="step-index">2</span>
+                <span class="step-title">الأحكام الجازمة</span>
+              </button>
+              <div class="acc-panel" id="risk-panel-2" role="region" aria-labelledby="risk-trigger-2" hidden>
+                <p>«والأحكام الجازمة في المنهج التاريخي خطرة كذلك... فالظن والترجيح وترك الباب مفتوحًا لما يجد كشفه من المستندات أسلم من الجزم والقطع».</p>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" id="risk-trigger-3" aria-expanded="false" aria-controls="risk-panel-3">
+                <span class="step-index">3</span>
+                <span class="step-title">التعميم العلمي</span>
+              </button>
+              <div class="acc-panel" id="risk-panel-3" role="region" aria-labelledby="risk-trigger-3" hidden>
+                <p>«والتعميم العلمي هو كذلك من أخطار المنهج التاريخي»، وقد استعار الدرس الأدبي نظريات العلوم الطبيعية كالتطور، والأدب «قصة المشاعر والأحاسيس» لا مادةَ بيولوجية.</p>
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" id="risk-trigger-4" aria-expanded="false" aria-controls="risk-panel-4">
+                <span class="step-index">4</span>
+                <span class="step-title">إلغاء العبقرية</span>
+              </button>
+              <div class="acc-panel" id="risk-panel-4" role="region" aria-labelledby="risk-trigger-4" hidden>
+                <p>«أخطر مخاطر المنهج التاريخي إلغاء قيمة الخصائص والبواعث الشخصية... فالعبقرية تأخذ من الوسط بلا شك ولكنها فلتة أكثر منها حادثًا طبيعيًّا».</p>
               </div>
             </div>
           </div>
-        </section>
-      </div>
+        </div>
 
-      <section class="nqd-closing" id="conclusion">
-        <div class="nqd-shell">
-          <p class="nqd-closing__meta"><span>09</span><span>الخلاصة</span></p>
-          <blockquote>النص لا يشرح نفسه بنفسه؛ إنه أثر لزمن وبيئة وذاكرة، وقراءته التاريخية لا تغلقه في ماضيه، بل تفتحه على أسئلة الحاضر.</blockquote>
-          <p>هذا ما يفعله المنهج التاريخي: يعيد النص إلى سياقه، ثم يعيده إلينا أكثر قدرة على الإفصاح.</p>
-          <a class="nqd-btn nqd-btn--primary" href="#top">عد إلى البداية</a>
+        <div class="prose">
+          <p><strong>حدّ مندور:</strong> ويضيف مندور حدًّا آخر: خطر «التأثرية» ومزلة أن ينتحل النقدُ التقريريُّ صفةَ التاريخ؛ والحلّ عنده أن تُستخدم الحساسية في موضعها، وأن تُخضع النفوسَ لموضوع الدراسة <a class="cite" href="sources.html#s5" aria-label="المصدر 5، صفحة 38–39">[٥، ص38–39]</a>.</p>
+        </div>
+
+        <blockquote class="quote card reveal">
+          <p>«سيظل التاريخ الأدبي عاجزًا عن تفسير النبوغ، ولن يوفَّق هو إلى تفسير النبوغ»</p>
+          <footer>— طه حسين في «في الأدب الجاهلي»، نقلًا عن <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</footer>
+        </blockquote>
+
+        <div class="prose">
+          <p>ومن هنا جاءت المناهج النصّية بعده — الأسلوبية والبنيوية ثم النقد الثقافي — لتقرأ النص في ذاته وسياقه معًا؛ لكنّها جميعًا تقف على أرضٍ مهّدها المنهج التاريخي: لا قراءة لنصّ بلا سؤال التاريخ.</p>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="station reveal" id="nataij" data-margin="خمس نتائج: المنهج شبكة علل، وتين نظّر ولانسون ضبط الإجراء، والعقاد مزج بين المناهج.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>النتائج</p>
+          <p class="station-num" aria-hidden="true">10</p>
+          <h2 class="station-title">خلاصة البحث</h2>
+          <p class="lead">خلاصة البحث في خمس نتائج.</p>
+        </header>
+
+        <ol class="results-list card reveal">
+          <li>المنهج التاريخي شبكةُ عللٍ لا سببٌ واحد؛ وأخطر ما فيه أن يُختزل النص في سياقه.</li>
+          <li>تين نظّر للثلاثية، ولانسون ضبط الإجراء؛ والنقد العربي استقبلهما معًا، بشهادة مندور <a class="cite" href="sources.html#s5" aria-label="المصدر 5">[٥]</a>.</li>
+          <li>أول تطبيق عربي حقيقي لطه حسين في «ذكرى أبي العلاء»، ثم مال به الشك إلى أحكام جازمة في «في الشعر الجاهلي» <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a> <a class="cite" href="sources.html#s11" aria-label="المصدر 11">[١١]</a>.</li>
+          <li>العقاد نموذجُ المزج بين المناهج، والثلاثية تتجلّى في قراءته للساعاتي: بيئاتٌ مختلفات، وزمانٌ يتفصّل بالثورة العرابية، وميراثٌ من البيان والبديع <a class="cite" href="sources.html#s4" aria-label="المصدر 4">[٤]</a> <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</li>
+          <li>لا يستقلّ المنهج بنفسه: يحتاج المنهج الفني، ولا يفسّر النبوغ؛ فالتاريخية سؤالٌ لازمٌ لا جوابٌ نهائي <a class="cite" href="sources.html#s7" aria-label="المصدر 7">[٧]</a>.</li>
+        </ol>
+
+        <p class="closing-line">النصُّ لا يشرح نفسه بنفسه؛ إنه أثرُ زمنٍ وبيئةٍ وذاكرة، وقراءتُه التاريخية لا تُغلقه في ماضيه، بل تفتحه على أسئلة الحاضر.</p>
+      </section>
+
+      <!-- 11 -->
+      <section class="station reveal" id="film" data-margin="المنهج في خمس دقائق: من مؤسسه إلى تطبيقه العربي، ثم على بيت من المعلقة.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>الفيلم</p>
+          <p class="station-num" aria-hidden="true">11</p>
+          <h2 class="station-title">المنهج في خمس دقائق</h2>
+        </header>
+
+        <figure class="film-card card reveal">
+          <video controls preload="metadata" poster="images/film-poster.jpg" src="media/nqd-film.mp4">
+            متصفحك لا يدعم تشغيل الفيديو. <a href="media/nqd-film.mp4">حمّل الفيلم</a>.
+          </video>
+          <figcaption>
+            <a class="btn btn--small" href="media/nqd-film.mp4" download>تحميل الفيلم</a>
+            <span>إعداد: جاسم الفارسي باستعمال الذكاء الاصطناعي.</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- 12 -->
+      <section class="station reveal" id="lab" data-margin="اختبر فهمك: صنّف الدليل على ثلاثية تين، ثم أجب عن عشرة أسئلة مع التصحيح الفوري.">
+        <header class="station-head">
+          <p class="station-eyebrow"><span class="eyebrow-rule"></span>المختبر والاختبار</p>
+          <p class="station-num" aria-hidden="true">12</p>
+          <h2 class="station-title">صنّف الدليل على ثلاثية تين</h2>
+          <p class="lead">تسع بطاقات، وثلاثة عوامل: اقرأ كل دليل ثم اختر: العرق أم البيئة أم الزمان؟</p>
+        </header>
+
+        <div class="lab card reveal">
+          <div class="lab-bar">
+            <span class="lab-count" id="labCount">0 / 9</span>
+            <div class="lab-track" role="progressbar" aria-label="تقدم تصنيف البطاقات" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0">
+              <span class="lab-fill" id="labFill"></span>
+            </div>
+          </div>
+
+          <p class="lab-loading" id="labLoading" role="status">جار تحميل بطاقات المختبر…</p>
+          <p class="lab-error" id="labError" role="alert" hidden>تعذر تحميل بطاقات المختبر الآن. تحقق من اتصالك ثم أعد المحاولة.</p>
+          <div class="lab-grid" id="labGrid"></div>
+
+          <div class="lab-footer">
+            <p class="lab-complete" id="labComplete" role="status" hidden>أتممت التصنيف كاملًا. أعد المحاولة لخلط البطاقات من جديد.</p>
+            <button class="btn btn--outline" type="button" id="labReset" disabled>إعادة المحاولة</button>
+          </div>
+        </div>
+
+        <div class="quiz" id="quiz">
+          <header class="quiz-head">
+            <p class="block-label">التقويم</p>
+            <h3>اختبر فهمك</h3>
+            <p>عشرة أسئلة قصيرة تقيس فهمك للمنهج التاريخي وثلاثية تين. اختر إجابة واحدة؛ ستظهر الإجابة الصحيحة والشرح فورًا.</p>
+          </header>
+
+          <p class="quiz-loading" id="quizLoading" role="status">جار تحميل الأسئلة…</p>
+          <p class="quiz-error" id="quizError" role="alert" hidden>تعذر تحميل أسئلة الاختبار الآن. تحقق من اتصالك ثم أعد تحميل الصفحة.</p>
+
+          <div class="quiz-panel card" id="quizPanel" hidden>
+            <div class="quiz-meta">
+              <span id="quizProgress">سؤال 1 من 10</span>
+              <span id="quizBest">أفضل نتيجة: —</span>
+            </div>
+            <div id="quizBody">
+              <h3 class="quiz-question" id="quizQuestion" tabindex="-1"></h3>
+              <div class="quiz-choices" id="quizChoices"></div>
+              <div class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite" hidden></div>
+              <div class="quiz-actions">
+                <button class="btn btn--primary" type="button" id="quizNext" hidden>السؤال التالي</button>
+              </div>
+            </div>
+            <div class="quiz-result" id="quizResult" role="status" aria-live="polite" hidden>
+              <p class="quiz-result-label">نتيجتك</p>
+              <p class="quiz-result-score" id="quizResultScore">أجبت عن 0 من 10</p>
+              <p class="quiz-result-best" id="quizResultBest">أفضل نتيجة: —</p>
+              <p class="quiz-result-note" id="quizResultNote"></p>
+              <button class="btn btn--outline" type="button" id="quizRestart">أعد الاختبار</button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
-
-    <footer class="nqd-footer">
-      <div class="nqd-shell">
-        <div class="nqd-footer__top">
-          <a class="nqd-brand nqd-brand--footer" href="#top" aria-label="معرض المنهج التاريخي — أعلى الصفحة">
-            <span class="nqd-brand__copy">
-              <strong>معرض المنهج التاريخي</strong>
-              <small>مختبر النقد الأدبي</small>
-            </span>
-          </a>
-          <p>مشروع نقدي جامعي · المنهج التاريخي في النقد الأدبي</p>
-          <nav class="nqd-footer__nav" aria-label="روابط الصفحة">
-            <a href="#method">المنهج</a>
-            <a href="#pioneers">الرواد</a>
-            <a href="#concepts">المفاهيم</a>
-            <a href="#application">التطبيق</a>
-            <a href="#verse">النص</a>
-            <a href="#eval">التقويم</a>
-            <a href="#film">الفيلم</a>
-            <a href="#lab">المختبر</a>
-            <a href="#quiz">اختبر فهمك</a>
-          </nav>
-        </div>
-        <details class="nqd-sources">
-          <summary>مراجع مختارة</summary>
-          <ul>
-            <li>هيبوليت تين، «تاريخ الأدب الإنجليزي»، 1864.</li>
-            <li>شوقي ضيف، «البحث الأدبي: طبيعته ومناهجه».</li>
-            <li>شوقي ضيف، «تاريخ الأدب العربي».</li>
-            <li>عباس محمود العقاد، «شعراء مصر وبيئاتهم في الجيل الماضي».</li>
-            <li>سيد قطب، «النقد الأدبي: أصوله ومناهجه» (فصل: المنهج التاريخي).</li>
-          </ul>
-        </details>
-        <div class="nqd-footer__bottom">
-          <span>© 2026 معرض المنهج التاريخي</span>
-          <span>تنفيذ: جاسم الفارسي</span>
-          <a href="#top">إلى الأعلى ↑</a>
-        </div>
-      </div>
-    </footer>
   </div>
 
-  <nav class="nqd-tabbar" aria-label="محطات الصفحة">
-    <a href="#method">المنهج</a>
-    <a href="#pioneers">الرواد</a>
-    <a href="#concepts">المفاهيم</a>
-    <a href="#lab">المختبر</a>
-    <button class="nqd-tabbar__more" type="button" aria-expanded="false" aria-controls="nqd-sheet">المزيد</button>
-  </nav>
-
-  <div class="nqd-sheet" id="nqd-sheet" hidden role="dialog" aria-modal="true" aria-label="كل المحطات">
-    <div class="nqd-sheet__panel">
-      <button class="nqd-sheet__close" type="button" aria-label="إغلاق">×</button>
-      <p class="nqd-sheet__title">المحطات</p>
-      <ul>
-        <li><a href="#method">المنهج</a></li>
-        <li><a href="#pioneers">الرواد</a></li>
-        <li><a href="#concepts">المفاهيم</a></li>
-        <li><a href="#application">التطبيق</a></li>
-        <li><a href="#verse">النص</a></li>
-        <li><a href="#eval">التقويم</a></li>
-        <li><a href="#film">الفيلم</a></li>
-        <li><a href="#lab">المختبر</a></li>
-      </ul>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <nav class="footer-nav" aria-label="روابط التذييل">
+        <a href="sources.html">صفحة المصادر</a>
+        <a href="museum/">المعرض ثلاثي الأبعاد</a>
+        <a href="classic.html">النسخة المختصرة</a>
+        <a href="#top">إلى الأعلى</a>
+      </nav>
+      <p class="footer-copy">© 2026 · إعداد: جاسم الفارسي</p>
     </div>
-  </div>
+  </footer>
 
-  <script src="app.js"></script>
-  <script src="nqd-3d.js"></script>
-  <script>
-    /* مؤشر التبويب النشط: يزامن التظليل وaria-current مع القسم الظاهر فعلًا.
-       مستقل تمامًا عن app.js، ويعالج بقاء التبويب الأخير نشطًا فوق الواجهة. */
-    (function () {
-      var menu = document.getElementById("nqd-menu");
-      if (!menu) return;
-      var links = Array.prototype.slice.call(menu.querySelectorAll('a[href^="#"]'));
-      var sections = links.map(function (link) {
-        return document.querySelector(link.getAttribute("href"));
-      });
-      var current = null;
-      var scheduled = false;
-      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-      /* في RTL تختلف إشارة scrollLeft بين المتصفحات:
-         «سالب» (كروم/فايرفوكس) أو «عكسي» (سفاري). نكشفها مرة واحدة. */
-      var rtlScrollModel = "";
-
-      function detectScrollModel() {
-        if (rtlScrollModel) return rtlScrollModel;
-        var before = menu.scrollLeft;
-        menu.scrollLeft = 1;
-        rtlScrollModel = menu.scrollLeft === 0 ? "negative" : "reverse";
-        menu.scrollLeft = before;
-        return rtlScrollModel;
-      }
-
-      /* نُمرّر شريط التبويبات أفقيًا فقط؛ لا نُحرّك الصفحة أبدًا */
-      function centerTab(active) {
-        var max = menu.scrollWidth - menu.clientWidth;
-        if (max < 1) return;
-        var base = 0;
-        if (active.offsetParent && active.offsetParent === menu.offsetParent) {
-          base = menu.offsetLeft;
-        }
-        var left = active.offsetLeft - base
-          - menu.clientWidth / 2
-          + active.offsetWidth / 2;
-        if (window.getComputedStyle(menu).direction === "rtl") {
-          left = detectScrollModel() === "negative" ? left - max : max - left;
-        }
-        menu.scrollTo({
-          left: Math.round(left),
-          behavior: reduceMotion.matches ? "auto" : "smooth"
-        });
-      }
-
-      function activeIndex() {
-        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
-          return links.length - 1;
-        }
-        var line = window.innerHeight * 0.45;
-        var found = -1;
-        sections.forEach(function (section, i) {
-          if (section && section.getBoundingClientRect().top <= line) found = i;
-        });
-        return found;
-      }
-
-      function sync() {
-        scheduled = false;
-        var index = activeIndex();
-        links.forEach(function (link, i) {
-          var active = i === index;
-          link.classList.toggle("is-active", active);
-          if (active) {
-            link.setAttribute("aria-current", "location");
-          } else {
-            link.removeAttribute("aria-current");
-          }
-        });
-        if (index === -1) {
-          current = null;
-          return;
-        }
-        if (index !== current) {
-          centerTab(links[index]);
-        }
-        current = index;
-      }
-
-      function schedule() {
-        if (scheduled) return;
-        scheduled = true;
-        window.requestAnimationFrame(sync);
-      }
-
-      window.addEventListener("scroll", schedule, { passive: true });
-      window.addEventListener("resize", schedule);
-      if ("MutationObserver" in window) {
-        new MutationObserver(schedule).observe(menu, {
-          subtree: true,
-          attributes: true,
-          attributeFilter: ["class", "aria-current"]
-        });
-      }
-      sync();
-    })();
-  </script>
+  <script src="app-v2.js"></script>
 </body>
 </html>

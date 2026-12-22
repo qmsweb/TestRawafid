@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <link rel="stylesheet" href="{{ '/fonts/fonts.css' | relative_url }}" />
   <link rel="stylesheet" href="{{ '/assets/css/design-system.css' | relative_url }}" />
   <title>{{ page.title | default: "روافد" }}</title>
@@ -984,7 +984,7 @@ function createMaterialElement(item) {
   let imageHTML = '';
   if (item.image_url) {
       const imgSrc = item.image_url.startsWith('http') || item.image_url.startsWith('/') ? item.image_url : siteBaseUrl + item.image_url;
-      imageHTML = `<div class="item-image"><img src="${imgSrc}" alt="${item.title}" loading="lazy"></div>`;
+      imageHTML = `<div class="item-image"><img src="${imgSrc}" alt="${item.title}" loading="lazy" decoding="async"></div>`;
   }
 
   let badgeHTML = '';

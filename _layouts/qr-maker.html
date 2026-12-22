@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>{{ page.title | default: "صانع QR - روافد" }}</title>
 
   <link rel="stylesheet" href="{{ '/fonts/fonts.css' | relative_url }}" />
@@ -498,7 +498,7 @@
           '<html dir="rtl"><head><title>طباعة QR</title>' +
           `<style>body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#fff}` +
           `img{max-width:92vw;max-height:92vh;image-rendering:pixelated}</style></head>` +
-          `<body><img src="${dataUrl}">  <script src="{{ '/assets/js/theme.js' | relative_url }}" defer></script>
+          `<body><img src="${dataUrl}" loading="lazy" decoding="async">  <script src="{{ '/assets/js/theme.js' | relative_url }}" defer></script>
 
 </body></html>`
       );

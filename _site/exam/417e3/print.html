@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Exam 417e3 - PDF | روافد</title>
 
     <link rel="stylesheet" href="/fonts/fonts.css" />
@@ -295,6 +295,9 @@
 
 
 <link rel="stylesheet" href="/assets/css/ibn-faris-settings.css">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/thmanyahsans-Regular.woff2" crossorigin fetchpriority="high">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://test-rwfd.jassim.one/exam/417e3/print">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 
@@ -342,7 +345,7 @@
         <div class="front-page">
             <header class="print-header">
                 <div class="print-logo-container">
-                    <img src="/images/rawafid-blue.png" alt="شعار روافد">
+                    <img src="/images/rawafid-blue.png" alt="شعار روافد" width="1000" height="600" loading="eager" decoding="async">
                 </div>
                 <div class="print-header-text">
                     <h1 id="print-title">اختبار</h1>
@@ -538,7 +541,7 @@
                 }
 
                 if (q.image) {
-                    html += `<img class="q-image" src="${q.image}" alt="صورة السؤال">`;
+                    html += `<img class="q-image" src="${q.image}" alt="صورة السؤال" loading="lazy" decoding="async">`;
                 }
 
                 if (q.type === 'essay' || q.type === 'essay-image') {

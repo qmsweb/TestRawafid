@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>{{ page.title | default: "المدونة | منصة روافد" }}</title>
 
   <link rel="stylesheet" href="{{ '/fonts/fonts.css' | relative_url }}" />
@@ -342,7 +342,7 @@
           {% if feat_cover != "" and feat_cover != blank %}
           <a class="featured-card" href="{{ featured_post.url | relative_url }}">
             <span class="featured-badge"><i class="fas fa-star"></i> مقال مميز</span>
-            <img class="featured-cover" src="{{ feat_cover | strip }}" alt="{{ featured_post.title }}" loading="lazy">
+            <img class="featured-cover" src="{{ feat_cover | strip }}" alt="{{ featured_post.title }}" loading="lazy" decoding="async">
             <div class="featured-body">
               <h3 class="featured-title">{{ featured_post.title }}</h3>
               {% if featured_post.excerpt and featured_post.excerpt != "" and featured_post.excerpt != featured_post.content %}
@@ -392,7 +392,7 @@
           <a class="post-card" href="{{ post.url | relative_url }}">
             {% assign clean_cover_url = card_cover_url | strip %}
             {% if clean_cover_url != "" and clean_cover_url != blank %}
-              <img class="post-cover" src="{{ clean_cover_url }}" alt="{{ post.title }}" loading="lazy">
+              <img class="post-cover" src="{{ clean_cover_url }}" alt="{{ post.title }}" loading="lazy" decoding="async">
             {% endif %}
 
             <div class="post-body">

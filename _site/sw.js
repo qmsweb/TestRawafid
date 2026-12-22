@@ -1,13 +1,13 @@
-const STATIC_CACHE = 'rawafid-static-v2';
+const STATIC_CACHE = 'rawafid-static-v3';
 
 const STATIC_ASSETS = [
   '/fonts/fonts.css',
-  '/fonts/thmanyahsans-Regular.otf',
-  '/fonts/thmanyahsans-Light.otf',
-  '/fonts/thmanyahsans-Medium.otf',
-  '/fonts/thmanyahsans-Bold.otf',
-  '/fonts/thmanyahsans-Black.otf',
-  '/fonts/thmanyahseriftext-Black.otf',
+  '/fonts/thmanyahsans-Regular.woff2',
+  '/fonts/thmanyahsans-Light.woff2',
+  '/fonts/thmanyahsans-Medium.woff2',
+  '/fonts/thmanyahsans-Bold.woff2',
+  '/fonts/thmanyahsans-Black.woff2',
+  '/fonts/thmanyahseriftext-Black.woff2',
   '/images/ibnfaris-banner.png',
   '/images/ibnfaris-icon.png'
 ];
@@ -32,9 +32,13 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  const isSameOrigin = url.origin === self.location.origin;
   const isStatic =
-    url.origin === self.location.origin &&
+    isSameOrigin &&
+    !url.pathname.endsWith('.html') &&
     (url.pathname.startsWith('/fonts/') ||
+      url.pathname.startsWith('/assets/css/') ||
+      url.pathname.startsWith('/assets/js/') ||
       url.pathname === '/images/ibnfaris-banner.png' ||
       url.pathname === '/images/ibnfaris-icon.png');
 

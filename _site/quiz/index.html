@@ -2,13 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>اختبار تفاعلي | روافد</title>
 
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <link rel="stylesheet" href="/assets/css/design-system.css" />
     <link rel="icon" href="/images/favicon.png" type="image/jpg" />
-    <meta name="robots" content="noindex, nofollow" />
     <script src="/assets/js/ibn-faris-config.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
@@ -1501,6 +1500,9 @@
 
 
 <link rel="stylesheet" href="/assets/css/ibn-faris-settings.css">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/thmanyahsans-Regular.woff2" crossorigin fetchpriority="high">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://test-rwfd.jassim.one/quiz/">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 
@@ -1546,9 +1548,12 @@
 <body class="ex2-body">
     <header class="site-header">
   <nav class="navbar" aria-label="التنقل الرئيسي">
-    <a href="/" class="logo" aria-label="روافد - الصفحة الرئيسية">
-      <img src="/images/Rawafid-white.png" alt="شعار روافد" class="logo-light" width="120" height="36" loading="eager">
-    </a>
+    <div class="nav-brand">
+      <a href="/" class="logo" aria-label="روافد - الصفحة الرئيسية">
+        <img src="/images/Rawafid-white.png" alt="شعار روافد" class="logo-light" width="120" height="36" loading="eager" decoding="async">
+      </a>
+      <img src="/images/arabic-day-badge.png" alt="اليوم العالمي للغة العربية — 18 ديسمبر" class="logo-badge" width="384" height="160" loading="eager" decoding="async">
+    </div>
 
     <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
 
@@ -1619,7 +1624,6 @@
     </div>
   </nav>
 </header>
-
 
 
 
@@ -1910,7 +1914,7 @@
     <div class="footer-grid">
 
       <div class="footer-col">
-        <img src="/images/rawafid-blue.png" alt="شعار روافد" class="footer-logo" width="100" height="27" style="width: 100px;" loading="lazy">
+        <img src="/images/rawafid-blue.png" alt="شعار روافد" class="footer-logo" width="100" height="27" style="width: 100px;" loading="lazy" decoding="async">
         <p class="footer-desc">منصة تعليمية مجانية لطلبة اللغة العربية بجامعة الشرقية، حائزة على جائزة أفضل مشروع بحثي عن كلية الآداب والعلوم الإنسانية لعام 2026.</p>
       </div>
 
@@ -1942,7 +1946,7 @@
       <span>&copy; <span id="footer-year">2026</span> روافد · جميع الحقوق محفوظة</span>
       <span class="footer-dev">
         تطوير
-        <img src="/images/jassim-logo.png" alt="شعار جاسم الفارسي" class="footer-dev-logo" width="91" height="26" loading="lazy">
+        <img src="/images/jassim-logo.png" alt="شعار جاسم الفارسي" class="footer-dev-logo" width="91" height="26" loading="lazy" decoding="async">
       </span>
     </div>
   </div>

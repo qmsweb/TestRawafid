@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>{{ page.title | default: "المدونة | منصة روافد" }}</title>
 
   <link rel="stylesheet" href="{{ '/fonts/fonts.css' | relative_url }}" />
@@ -603,18 +603,18 @@
 
     <h1 id="post-title" class="page-title">{{ page.title | default: "المدونة" }}</h1>
 
-    <img id="post-cover" class="cover-image" src="{% if page.cover_image %}{{ page.cover_image }}{% endif %}" alt="" style="display: none;">
+    <img id="post-cover" class="cover-image" src="{% if page.cover_image %}{{ page.cover_image }}{% endif %}" alt="" loading="lazy" decoding="async" style="display: none;">
 
     <div id="post-meta" class="article-meta">
       {% if page.date %}{% assign months = "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر" | split: "," %}{% assign month_index = page.date | date: "%-m" | minus: 1 %}<span><i class="far fa-calendar" aria-hidden="true"></i> {{ page.date | date: "%-d" }} {{ months[month_index] }} {{ page.date | date: "%Y" }}</span>{% endif %}
-      {% if page.author %}{% unless page.ibnfaris %}<span id="post-author" data-author-uid="{{ page.author }}"><img class="author-avatar" src="{{ '/images/default.png' | relative_url }}" alt="{{ page.author }}"><span class="author-name"></span></span>{% endunless %}{% endif %}
+      {% if page.author %}{% unless page.ibnfaris %}<span id="post-author" data-author-uid="{{ page.author }}"><img class="author-avatar" src="{{ '/images/default.png' | relative_url }}" alt="{{ page.author }}" width="28" height="28" loading="lazy" decoding="async"><span class="author-name"></span></span>{% endunless %}{% endif %}
       {% if page.ai %}
       {% assign ai_label = page.ai %}
       {% if page.ai == true or page.ai == "yes" %}{% assign ai_label = "محسّن باستعمال الذكاء الاصطناعي" %}{% endif %}
       <span class="ai-tag"><i class="fas fa-star" aria-hidden="true"></i> {{ ai_label }}</span>
       {% endif %}
       {% if page.ibnfaris %}
-      <span class="ibnfaris-tag"><img class="ibnfaris-tag-logo" src="{{ '/images/ibnfaris-icon.png' | relative_url }}" alt="ابن فارس" width="24" height="24" loading="lazy"><span>بواسطة خدمة ابن فارس</span></span>
+      <span class="ibnfaris-tag"><img class="ibnfaris-tag-logo" src="{{ '/images/ibnfaris-icon.png' | relative_url }}" alt="ابن فارس" width="24" height="24" loading="lazy" decoding="async"><span>بواسطة خدمة ابن فارس</span></span>
       {% endif %}
     </div>
 
