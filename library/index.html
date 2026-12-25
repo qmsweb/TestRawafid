@@ -102,7 +102,7 @@ body::after{ /* حبيبات خفيفة */
 .shelf-head span{color:var(--paper-dim);font-size:13px;font-weight:300}
 
 .pile{
-  display:flex;flex-direction:column;align-items:center;gap:3px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;
   padding:6px 10px 0;min-height:100px;
 }
 .plank{height:14px;border-radius:2px 2px 6px 6px;margin-top:2px;position:relative;
@@ -415,6 +415,11 @@ reader.addEventListener('click', (e) => { if (e.target === reader) reader.close(
 reader.addEventListener('close', () => { if (lastOpened) lastOpened.focus({preventScroll:true}); });
 
 build();
+
+/* ---------- كاش الخطوط والشعار عبر عامل الخدمة في الموقع ---------- */
+if ('serviceWorker' in navigator){
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>

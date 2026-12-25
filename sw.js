@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'rawafid-static-v3';
+const STATIC_CACHE = 'rawafid-static-v4';
 
 const STATIC_ASSETS = [
   '/fonts/fonts.css',
@@ -9,7 +9,9 @@ const STATIC_ASSETS = [
   '/fonts/thmanyahsans-Black.woff2',
   '/fonts/thmanyahseriftext-Black.woff2',
   '/images/ibnfaris-banner.png',
-  '/images/ibnfaris-icon.png'
+  '/images/ibnfaris-icon.png',
+  '/images/Rawafid-white.png',
+  '/images/favicon.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,8 +41,7 @@ self.addEventListener('fetch', (event) => {
     (url.pathname.startsWith('/fonts/') ||
       url.pathname.startsWith('/assets/css/') ||
       url.pathname.startsWith('/assets/js/') ||
-      url.pathname === '/images/ibnfaris-banner.png' ||
-      url.pathname === '/images/ibnfaris-icon.png');
+      url.pathname.startsWith('/images/'));
 
   if (!isStatic) return;
 
