@@ -54,7 +54,8 @@ body{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:clamp(40px,7vw,80px) 0 clamp(30px,5vw,60px);
 }
-.stage h1{font-family:var(--serif);font-weight:900;font-size:clamp(54px,12vw,146px);line-height:.95;margin:0;color:#fff;letter-spacing:-.01em}
+.stage h1{margin:0;line-height:0}
+.lib-logo{display:block;width:min(780px,84vw);height:auto;max-height:32svh;object-fit:contain}
 .stage p.sub{margin:18px 0 0;font-weight:300;font-size:clamp(15px,1.6vw,19px);color:var(--paper-dim);max-width:46ch}
 .stage p.sub b{color:var(--lamp);font-weight:500}
 
@@ -175,7 +176,7 @@ footer a:hover{border-color:var(--brass)}
 
 @media (max-width:760px){
   .stage{min-height:0;padding:46px 0 34px}
-  .stage h1{font-size:clamp(46px,15vw,72px)}
+  .lib-logo{width:min(360px,86vw)}
   .search{height:62px;padding:0 18px;border-radius:26px}
   .reader-cols{grid-template-columns:1fr}
   .pile{padding-inline:2px}
@@ -194,12 +195,11 @@ footer a:hover{border-color:var(--brass)}
 
 <div class="wrap">
   <header class="top">
-    <img src="../images/Rawafid-white.png" alt="روافد" width="128" height="77">
     <a href="../">العودة إلى المنصة</a>
   </header>
 
   <section class="stage">
-    <h1>مكتبة روافد</h1>
+    <h1><img class="lib-logo" src="img/maktabat-rawafid.png" alt="مكتبة روافد" width="993" height="300"></h1>
     <p class="sub" id="lede"></p>
     <div class="search-wrap" role="search">
       <label class="search" for="q">
