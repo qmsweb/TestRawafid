@@ -866,6 +866,10 @@ html[data-theme="dark"] .if-overlay {
   overflow-wrap: anywhere;
 }
 
+.if-msg-user .if-md {
+  container-type: normal;
+}
+
 .if-msg-assistant .if-msg-body {
   line-height: 1.75;
   overflow-wrap: anywhere;
