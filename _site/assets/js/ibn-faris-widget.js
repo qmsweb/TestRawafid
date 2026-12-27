@@ -208,6 +208,25 @@
 
     state.sheet = state.overlay.querySelector(".if-sheet");
 
+    // على الجوال تفتح اللوحة بعد تسجيل الدخول بارتفاع أعلى قليلًا
+    // (CSS يتولّى القياس عبر .if-sheet--authed) مع بقاء السحب والطي كما هما.
+    var appRoot = state.sheet && state.sheet.querySelector(".if-app");
+    if (appRoot) {
+      var syncAuthedHeight = function () {
+        state.sheet.classList.toggle(
+          "if-sheet--authed",
+          appRoot.getAttribute("data-auth") === "in"
+        );
+      };
+      syncAuthedHeight();
+      if (window.MutationObserver) {
+        new MutationObserver(syncAuthedHeight).observe(appRoot, {
+          attributes: true,
+          attributeFilter: ["data-auth"],
+        });
+      }
+    }
+
     state.overlay.addEventListener("click", function (event) {
       if (event.target === state.overlay) close();
     });

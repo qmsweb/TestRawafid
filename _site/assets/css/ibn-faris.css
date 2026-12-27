@@ -313,13 +313,16 @@ html[data-theme="dark"] .if-overlay {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow: hidden;
   line-height: 1.25;
 }
 
 .if-brand-name {
+  overflow: hidden;
   color: var(--if-ink);
   font-size: 18px;
   font-weight: 600;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -377,6 +380,31 @@ html[data-theme="dark"] .if-overlay {
   border-color: var(--if-sand);
   color: var(--if-sand);
   background: color-mix(in srgb, var(--if-sand) 10%, transparent);
+}
+
+/* زر إغلاق اللوحة العائمة: مقاس لمس مريح في كل الأحجام،
+   ويُخفى في صفحة ابن فارس المستقلة (.if-sheet--page). */
+.if-close {
+  width: 42px;
+  height: 42px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.if-circle.if-close {
+  width: 42px;
+  height: 42px;
+}
+
+.if-close:hover,
+.if-close:focus-visible {
+  border-color: color-mix(in srgb, var(--if-danger) 55%, var(--if-graphite));
+  background: color-mix(in srgb, var(--if-danger) 9%, transparent);
+  color: var(--if-ink);
+}
+
+.if-sheet--page .if-close {
+  display: none;
 }
 
 .if-circle.is-disabled {
@@ -678,7 +706,9 @@ html[data-theme="dark"] .if-overlay {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -689,6 +719,7 @@ html[data-theme="dark"] .if-overlay {
   flex: 1 0 auto;
   flex-direction: column;
   width: 100%;
+  min-width: 0;
   max-width: 760px;
   margin: 0 auto;
   padding: 22px clamp(16px, 4vw, 28px) 18px;
@@ -791,6 +822,8 @@ html[data-theme="dark"] .if-overlay {
    ------------------------------------------------------------ */
 .if-msg {
   display: block;
+  min-width: 0;
+  max-width: 100%;
   padding-bottom: 28px;
 }
 
@@ -804,17 +837,37 @@ html[data-theme="dark"] .if-overlay {
 
 .if-msg-body {
   min-width: 0;
+  max-width: 100%;
   color: var(--if-ink);
   font-size: 17px;
   font-weight: 400;
-  line-height: 1.85;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
 }
 
+/* فقاعة السؤال: خلفية رملية خفيفة، حافة مستديرة، ومحاذاة إلى اليمين
+   بحد أقصى 85% من عرض المحادثة حتى لا تزاحم الرد. */
 .if-msg-user .if-msg-body {
+  width: fit-content;
+  max-width: 85%;
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+  padding: 9px 16px 11px;
+  border: 1px solid color-mix(in srgb, var(--if-sand) 24%, transparent);
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+  border-end-end-radius: 20px;
+  border-end-start-radius: 6px;
+  background: color-mix(in srgb, var(--if-sand) 12%, var(--if-parchment));
   color: var(--if-ink);
-  font-size: clamp(21px, 5.4vw, 26px);
+  font-size: clamp(19px, 5vw, 24px);
   font-weight: 600;
   line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.if-msg-assistant .if-msg-body {
+  line-height: 1.75;
   overflow-wrap: anywhere;
 }
 
@@ -829,7 +882,9 @@ html[data-theme="dark"] .if-overlay {
 .if-msg-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 12px;
 }
 
@@ -911,27 +966,41 @@ html[data-theme="dark"] .if-overlay {
 .if-copy {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 6px 10px;
-  border: 0;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
   border-radius: var(--if-radius-full);
   background: transparent;
   color: var(--if-graphite);
   font-family: inherit;
   font-size: 14px;
   font-weight: 400;
+  line-height: 1.4;
   cursor: pointer;
-  transition: background-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.if-copy svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
 }
 
 .if-copy:hover,
 .if-copy:focus-visible {
-  background: var(--if-soft-paper);
+  border-color: color-mix(in srgb, var(--if-sand) 22%, transparent);
+  background: color-mix(in srgb, var(--if-sand) 10%, transparent);
   color: var(--if-ink);
   outline: none;
 }
 
 .if-copy.is-copied {
+  border-color: color-mix(in srgb, var(--if-sand) 28%, transparent);
+  background: color-mix(in srgb, var(--if-sand) 12%, transparent);
   color: var(--if-ink);
 }
 
@@ -1087,11 +1156,13 @@ html[data-theme="dark"] .if-overlay {
    ------------------------------------------------------------ */
 .if-md {
   container-type: inline-size;
+  min-width: 0;
+  max-width: 100%;
   overflow-wrap: anywhere;
   color: var(--if-ink);
   font-size: 17px;
   font-weight: 400;
-  line-height: 1.85;
+  line-height: 1.75;
   text-align: start;
 }
 
@@ -1212,6 +1283,7 @@ html[data-theme="dark"] .if-overlay {
 }
 
 .if-md code {
+  max-width: 100%;
   direction: ltr;
   unicode-bidi: isolate;
   padding: 2px 6px;
@@ -1224,7 +1296,19 @@ html[data-theme="dark"] .if-overlay {
   font-size: 13px;
 }
 
+/* الأكواد المضمّنة الطويلة تتمرر داخل حدود الرسالة بدل توسيعها. */
+.if-md :not(pre) > code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: baseline;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
 .if-md pre {
+  max-width: 100%;
   direction: ltr;
   margin: 16px 0;
   padding: 16px;
@@ -1233,6 +1317,8 @@ html[data-theme="dark"] .if-overlay {
   border-radius: var(--if-radius-md);
   background: var(--if-soft-paper);
   text-align: left;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 
 .if-md pre code {
@@ -1245,6 +1331,7 @@ html[data-theme="dark"] .if-overlay {
 }
 
 .if-table {
+  max-width: 100%;
   margin: 16px 0;
   overflow: hidden;
   border: 1px solid var(--if-warm-mist);
@@ -1301,6 +1388,8 @@ html[data-theme="dark"] .if-overlay {
 }
 
 .if-table-scroll {
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
@@ -1588,7 +1677,8 @@ html[data-theme="dark"] .if-overlay {
 .if-composer-shell {
   position: relative;
   flex-shrink: 0;
-  padding: 8px clamp(14px, 4vw, 24px) max(14px, env(safe-area-inset-bottom));
+  padding: 8px clamp(14px, 4vw, 24px)
+    max(14px, env(safe-area-inset-bottom));
   background: var(--if-parchment);
 }
 
@@ -2022,6 +2112,16 @@ html[data-theme="dark"] .if-overlay {
   }
 }
 
+/* على الجوال: بعد تسجيل الدخول تبدأ اللوحة العائمة بارتفاع أعلى
+   (~68dvh) مع بقاء السحب لأعلى/أسفل والطي كما هي. لا يمس هذا
+   وضع سطح المكتب (.if-overlay عند 768px+) ولا صفحة .if-sheet--page. */
+@media (max-width: 767px) {
+  .if-overlay .if-sheet.if-sheet--authed {
+    height: 68vh;
+    height: 68dvh;
+  }
+}
+
 /* عندما يضيق المحتوى بعد فتح اللوحة: قائمة روافد تتحول إلى درج من اليسار
    حتى لا يزدحم شريط التنقل، مع شبكات بطاقات أنسب للمساحة المتبقية. */
 @media (min-width: 768px) and (max-width: 1100px) {
@@ -2243,23 +2343,31 @@ html[data-theme="dark"] .if-overlay {
 
 /* شاشات ضيقة جداً (320–400px): نضغط الترويسة حتى تبقى أزرارها كاملة. */
 @media (max-width: 400px) {
+  .if-topbar {
+    gap: 8px;
+  }
+
+  .if-brand {
+    gap: 8px;
+  }
+
   .if-circle {
     width: 40px;
     height: 40px;
   }
 
   .if-brand-mark {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
 
   .if-brand-mark img {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
   }
 
   .if-brand-name {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .if-topbar-actions {

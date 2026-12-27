@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة روافد — رفوف مقررات اللغة العربية</title>
+<meta name="description" content="مكتبة روافد: ثلاثة وثلاثون مقررًا من مقررات اللغة العربية والتربية على رفوف تُسحب منها الكتب — ملخصات ووثائق واختبارات وبطاقات مراجعة.">
+<meta name="theme-color" content="#1a2ac6">
+<link rel="icon" href="../images/favicon.png">
+<style>
+@font-face{font-family:"Thmanyah Sans";src:url("../fonts/thmanyahsans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("../fonts/thmanyahsans-Light.woff2") format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("../fonts/thmanyahsans-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("../fonts/thmanyahsans-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Thmanyah Serif";src:url("../fonts/thmanyahseriftext-Black.woff2") format("woff2");font-weight:900;font-display:swap}
+
+:root{
+  --blue:#1a2ac6;
+  --blue-deep:#1320a0;
+  --blue-shade:#0d1778;
+  --plank:#0c1670;
+  --paper:#f5f1e4;
+  --paper-dim:#d5dbf7;
+  --brass:#f2c56b;
+  --lamp:#fff0cc;
+  --muted:#aab4ee;
+  --line:rgba(255,255,255,.22);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --serif:"Thmanyah Serif",Georgia,serif;
+  --sans:"Thmanyah Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--paper);
+  font-family:var(--sans);font-weight:400;line-height:1.7;
+  background:var(--blue);
+  overflow-x:hidden;
+}
+::selection{background:var(--brass);color:var(--blue-deep)}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px;border-radius:4px}
+
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,44px)}
+
+/* ---------- الترويسة ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0 0}
+.top img{height:46px;width:auto;display:block}
+.top a{color:var(--paper-dim);text-decoration:none;font-size:14px;border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
+.top a:hover{color:#fff;border-color:var(--brass)}
+
+/* ---------- المساحة الكبيرة أعلى الصفحة ---------- */
+.stage{
+  min-height:clamp(430px,64svh,700px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:clamp(40px,7vw,80px) 0 clamp(30px,5vw,60px);
+}
+.stage h1{margin:0;line-height:0}
+.lib-logo{display:block;width:min(320px,44vw);height:auto;object-fit:contain}
+.stage p.sub{margin:18px 0 0;font-weight:300;font-size:clamp(15px,1.6vw,19px);color:var(--paper-dim);max-width:46ch}
+.stage p.sub b{color:var(--lamp);font-weight:500}
+
+/* ---------- مستطيل البحث الأبيض ---------- */
+.search-wrap{width:100%;max-width:640px;margin:clamp(24px,4vw,40px) auto 0}
+.search{
+  display:flex;align-items:center;gap:10px;background:#fff;color:#16222a;
+  border-radius:24px;padding:0 18px;height:56px;
+  box-shadow:0 26px 50px -24px rgba(4,8,60,.65), 0 2px 0 rgba(0,0,0,.06);
+  transition:box-shadow .2s;
+}
+.search:focus-within{box-shadow:0 30px 60px -22px rgba(4,8,60,.75), 0 0 0 4px rgba(255,255,255,.35)}
+.search svg{flex:0 0 auto;width:19px;height:19px;color:#1a2ac6}
+.search input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;color:#16222a;
+  font:inherit;font-size:clamp(14px,1.4vw,16px);height:100%;
+}
+.search input::placeholder{color:#7a8399;font-weight:300}
+.search input::-webkit-search-cancel-button{display:none}
+.search-clear{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;background:#eef0fa;color:#4654a8;font-size:20px;line-height:1;cursor:pointer;display:none}
+.search-clear:hover{background:#e0e4f7}
+.search-clear.is-on{display:block}
+.search-hint{margin:10px 0 0;font-size:13px;font-weight:300;color:var(--paper-dim)}
+.search-hint:empty{display:none}
+
+/* ---------- المصافي ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 26px;border-bottom:1px solid var(--line)}
+.chip{font:inherit;font-size:14px;color:var(--paper-dim);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 20px;min-height:44px;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .12s}
+.chip:hover{color:#fff;border-color:var(--brass)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:#fff;color:var(--blue);border-color:#fff;font-weight:500}
+
+/* ---------- الرفوف: كتب منبسطة فوق بعضها ---------- */
+.shelf{margin:clamp(34px,5vw,58px) 0 0}
+.shelf-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+.shelf-head h2{font-family:var(--serif);font-weight:900;font-size:clamp(22px,2.4vw,30px);margin:0;line-height:1.2;color:#fff}
+.shelf-head span{color:var(--paper-dim);font-size:13px;font-weight:300}
+
+.pile{
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  padding:6px 10px 0;min-height:100px;
+}
+.plank{height:14px;border-radius:2px 2px 6px 6px;margin-top:2px;position:relative;
+  background:var(--plank);
+  box-shadow:0 16px 30px -14px rgba(0,0,0,.55);
+}
+.plank::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:rgba(255,240,204,.18)}
+
+/* ---------- الكتاب المنبسط ---------- */
+.book{
+  --l:0;--c:#8a2f2c;--dx:0px;
+  position:relative;flex:0 0 auto;
+  height:var(--h,32px);width:min(var(--w,320px), calc(100vw - 76px));
+  border:0;border-radius:4px;padding:0 22px 0 14px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 42%,rgba(0,0,0,.28)),
+    var(--c);
+  color:var(--paper);cursor:pointer;font:inherit;text-align:right;
+  display:flex;align-items:center;gap:12px;
+  transform:translateX(calc(var(--l) * -9px));
+  margin-inline-start:var(--dx);
+  transition:transform .18s var(--ease),box-shadow .2s;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), 0 2px 0 rgba(0,0,0,.32);
+  will-change:transform;
+}
+.book::before{ /* كعب الكتاب: خطان ذهبيان عند الطرف */
+  content:"";position:absolute;inset-inline-end:7px;top:6px;bottom:6px;width:2px;
+  background:rgba(242,197,107,.65);box-shadow:3px 0 0 rgba(242,197,107,.35);
+}
+.book-title{font-family:var(--serif);font-weight:900;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;padding-inline-start:4px}
+.book-code{font-size:10.5px;font-weight:300;color:rgba(245,241,228,.75);letter-spacing:.06em;direction:ltr}
+.book:hover,.book:focus-visible{
+  transform:translateX(-22px);z-index:3;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), -14px 14px 22px -8px rgba(0,0,0,.55), 0 0 0 1px rgba(255,240,204,.45);
+  transition-duration:.2s;
+}
+.book[aria-current="true"]{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.2)),linear-gradient(var(--brass),var(--brass));color:var(--blue-deep)}
+.book[aria-current="true"] .book-code{color:rgba(19,32,160,.75)}
+.book.is-hidden{display:none}
+
+/* ---------- لا نتائج ---------- */
+.empty{display:none;text-align:center;padding:70px 0 40px;color:var(--paper-dim)}
+.empty.is-on{display:block}
+.empty b{display:block;font-family:var(--serif);font-weight:900;font-size:26px;color:#fff;margin-bottom:8px}
+
+/* ---------- صحيفة الكتاب المفتوح ---------- */
+.reader{
+  position:fixed;inset:auto 0 0 0;z-index:20;margin:0;padding:0;border:0;
+  width:100%;max-height:88svh;background:var(--paper);color:#16222a;
+  border-radius:18px 18px 0 0;box-shadow:0 -30px 60px -20px rgba(0,0,0,.8);
+  overflow:auto;
+}
+.reader::backdrop{background:rgba(4,8,60,.5)}
+.reader[open]{animation:rise .4s var(--ease)}
+@keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.reader-inner{max-width:900px;margin:0 auto;padding:clamp(22px,4vw,40px) clamp(18px,4vw,40px) 30px;position:relative}
+.reader-close{position:absolute;top:14px;inset-inline-start:14px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(22,34,42,.22);background:transparent;color:#16222a;font-size:22px;line-height:1;cursor:pointer}
+.reader-close:hover{background:rgba(22,34,42,.08)}
+.reader-code{font-size:12px;letter-spacing:.12em;color:#6b6252;direction:ltr;text-align:right;display:block}
+.reader h2{font-family:var(--serif);font-weight:900;font-size:clamp(26px,4vw,40px);line-height:1.25;margin:6px 0 4px;color:#101c23}
+.reader-desc{color:#4a5459;font-size:15px;font-weight:300;margin:0 0 22px;max-width:60ch}
+.reader-cols{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(18px,4vw,44px);align-items:start}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid rgba(22,34,42,.18)}
+.stat{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid rgba(22,34,42,.12);font-size:14px}
+.stat b{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1}
+.stat span{color:#4a5459;font-weight:300}
+.reader-list{margin:0;padding:0;list-style:none;border-top:1px solid rgba(22,34,42,.18)}
+.reader-list li{padding:10px 0;border-bottom:1px solid rgba(22,34,42,.12);font-size:14px;line-height:1.5;color:#22323b;display:flex;gap:10px}
+.reader-list li::before{content:"";flex:0 0 auto;width:6px;height:6px;margin-top:8px;border-radius:50%;background:#c8a05c}
+.reader-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:22px;padding:0 30px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none;font-size:15px;font-weight:500;transition:transform .14s var(--ease),background .18s}
+.reader-cta:hover{background:var(--blue-deep)}
+.reader-cta:active{transform:scale(.97)}
+.reader-note{display:block;margin-top:12px;font-size:12.5px;color:#6b6252;font-weight:300}
+
+footer{margin-top:clamp(48px,8vw,90px);padding:26px 0 40px;border-top:1px solid var(--line);color:var(--paper-dim);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+footer a{color:var(--paper);text-decoration:none;border-bottom:1px solid transparent}
+footer a:hover{border-color:var(--brass)}
+
+@media (max-width:760px){
+  .stage{min-height:0;padding:46px 0 34px}
+  .lib-logo{width:min(190px,50vw)}
+  .search{height:52px;padding:0 14px;border-radius:22px}
+  .search-clear{width:34px;height:34px}
+  .reader-cols{grid-template-columns:1fr}
+  .pile{padding-inline:2px}
+  .book{padding:0 18px 0 10px}
+  .book-title{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .book,.book:hover,.book:focus-visible{transition:none;transform:none}
+  .book:hover{box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 0 2px var(--lamp)}
+  .reader[open]{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a href="../">العودة إلى المنصة</a>
+  </header>
+
+  <section class="stage">
+    <h1><img class="lib-logo" src="img/maktabat-rawafid.png" alt="مكتبة روافد" width="993" height="300"></h1>
+    <p class="sub" id="lede"></p>
+    <div class="search-wrap" role="search">
+      <label class="search" for="q">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input id="q" type="search" placeholder="ابحث عن مقرر: النحو، البلاغة، EDUC432…" autocomplete="off" enterkeyhint="search">
+        <button class="search-clear" type="button" id="q-clear" aria-label="مسح البحث">×</button>
+      </label>
+      <p class="search-hint" id="hint"></p>
+    </div>
+  </section>
+
+  <div class="chips" role="group" aria-label="تصفية الرفوف">
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">كل الرفوف</button>
+    <button class="chip" type="button" data-filter="arabic" aria-pressed="false">اللغة العربية</button>
+    <button class="chip" type="button" data-filter="educ" aria-pressed="false">التربية</button>
+  </div>
+
+  <main id="shelves"></main>
+  <div class="empty" id="empty"><b>لا كتاب بهذا الوصف</b>جرّب كلمة أقل أو رمز المقرر مثل EDUC432.</div>
+
+  <footer>
+    <span>مكتبة روافد — فرع تجريبي من منصة روافد</span>
+    <a href="../tools">أدوات الطالب</a>
+  </footer>
+</div>
+
+<dialog class="reader" id="reader" aria-labelledby="reader-title">
+  <div class="reader-inner">
+    <button class="reader-close" type="button" id="reader-close" aria-label="إغلاق الكتاب">×</button>
+    <span class="reader-code" id="reader-code"></span>
+    <h2 id="reader-title"></h2>
+    <p class="reader-desc" id="reader-desc"></p>
+    <div class="reader-cols">
+      <div>
+        <div class="stats" id="reader-stats"></div>
+        <a class="reader-cta" id="reader-cta" href="#">افتح المقرر في روافد</a>
+        <span class="reader-note" id="reader-note"></span>
+      </div>
+      <ul class="reader-list" id="reader-list"></ul>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const LIB = [{"code": "ARAB101", "name": "مقرر اللغة العربية ومهاراتها", "desc": "", "n": 6, "t": {"documents": 6}, "titles": ["رسائل مختصرة إلى لوركا - د.أحمد الفارسي", "شرح قصيدة نعد المشرفية والعوالي", "فصل النحو والمعجم والبلاغة", "اختبار اللغة العربية - المنتصف 1", "اختبار اللغة العربية - المنتصف 2", "اختبار تجريبي - اللغة العربية ومهاراتها"]}, {"code": "ARAB111", "name": "مقرر الشعر الجاهلي", "desc": "", "n": 3, "t": {"documents": 3}, "titles": ["اختبار الشعر الجاهلي - المنتصف 2020", "اختبار الشعر الجاهلي - المنتصف 2021", "ملخص شامل لمقرر الشعر الجاهلي"]}, {"code": "ARAB112", "name": "مقرر النحو 1", "desc": "", "n": 7, "t": {"documents": 6, "videos": 1}, "titles": ["مقارنة بين المدرستين البصريّة والكوفيّة", "الاختبار التعويضي الأول", "الفرق بين البناء والإعراب", "الوحدة الأولى", "الوحدة الثانية", "الوحدة الثالثة"]}, {"code": "ARAB122", "name": "مقرر الشعر الإسلامي والأموي", "desc": "", "n": 4, "t": {"documents": 4}, "titles": ["ملخّص لبعض موضوعات الشعر الإسلامي والأموي", "المحفوظات لمقرر الشعر الإسلامي 2024", "اختبار الشعر الإسلامي والأموي النهائي 2021", "اختبار الشعر الإسلامي والأموي 2"]}, {"code": "ARAB124", "name": "مقرر النحو 2", "desc": "", "n": 2, "t": {"documents": 2}, "titles": ["مراجعة لأبرز دروس مقرر النحو 2", "تدريبات شاملة - د. عبداللَّه التوبي"]}, {"code": "ARAB125", "name": "مقرر النثر القديم", "desc": "", "n": 4, "t": {"documents": 4}, "titles": ["النثر القديم - اختبار نهائي 2020 عن بُعد", "النثر القديم - اختبار المنتصف 2021", "النثر القديم - اختبار المنتصف 2", "النثر القديم - اختبار المنتصف 2022"]}, {"code": "ARAB212", "name": "مقرر الشعر العباسي", "desc": "", "n": 10, "t": {"resources": 1, "documents": 9}, "titles": ["منصّة رحلة المتنبي", "ملخص الملامح السياسية والاجتماعية والعقلية في العصر العباسي الأول", "ملخص 25 صفحة - الشعر العباسي", "ملخص الشعر العباسي 2", "تحليل قصيدة الخيل والليل للمتنبي - الشعر العباسي", "مناقشة الأبيات (1-11) - الخيل والليل والبيداء تعرفني"]}, {"code": "ARAB213", "name": "مقرر النحو 3", "desc": "", "n": 1, "t": {"documents": 1}, "titles": ["اختبار النحو 3 - المنتصف"]}, {"code": "ARAB215", "name": "مقرر الصرف", "desc": "", "n": 3, "t": {"quizzes": 1, "documents": 2}, "titles": ["اختبار في الميزان الصرفي", "ملخص عام في الصرف", "ملزمة مقرر الصرف"]}, {"code": "ARAB224", "name": "مقرر النحو 4", "desc": "", "n": 2, "t": {"resources": 1, "documents": 1}, "titles": ["الصفحة في وضع الاختبار", "ملزمة مقرر النحو 4"]}, {"code": "ARAB229", "name": "مقرر علم الأصوات", "desc": "ملاحظة: مقر علم الأصوات هو ذاته مقرر الصوتيات لكن مع اختلاف رمز المقرر فقط.", "n": 4, "t": {"resources": 1, "documents": 3}, "titles": ["منصة صوامت", "ملخص دروس علم الصوتيات - عام", "ملخص الوحدات الثلاثة الأولى - علم الصوتيات", "ملخص في علم الصوتيات"]}, {"code": "ARAB311", "name": "مقرر اللسانيات", "desc": "", "n": 4, "t": {"documents": 3, "quizzes": 1}, "titles": ["ملخص اللسانيات", "ملخص المدارس اللسانية", "ملخص المدارس اللسانية 2", "اختبار تفاعلي في المدارس اللسانية"]}, {"code": "ARAB312", "name": "مقرر النثر الحديث", "desc": "‎", "n": 17, "t": {"quizzes": 1, "documents": 15, "videos": 1}, "titles": ["اختبار تفاعلي عام في النثر الحديث", "نموذج تحليل خطبة سياسية - خطبة سعد زغلول", "الفيلم الوثائقي أحمد أمين - الأمينُ على الكلمة", "ملخص لنشأة المقالة في الأدب العربي - د. أحمد الفارسي", "المقارنة بين المقالة الذاتية والموضوعية - د. أحمد الفارسي", "مقارنة المقالات حسب الموضوع - د. أحمد الفارسي"]}, {"code": "ARAB313", "name": "مقرر الشعر الحديث", "desc": "", "n": 9, "t": {"documents": 8, "resources": 1}, "titles": ["أسئلة في الدرس الأول (الشعر العربي في القرن 19)", "أسئلة في الشعر الحديث - سيف الراشدي", "التحليل - الشعر الحديث - مازن الدرمكي", "تحليل قصائد الشعر الحديث", "تحليل قصيدة الطلاسم - مازن الدرمكي", "تحليل قصيدة الكوليرا - مازن الدرمكي"]}, {"code": "ARAB315", "name": "مقرر علم الدلالة", "desc": "", "n": 3, "t": {"quizzes": 1, "documents": 2}, "titles": ["اختبار تفاعلي شامل لكل وحدات علم الدلالة", "ملخص علم الدلالة", "ملخص شامل لكل وحدات علم الدلالة (بعد التعديل)"]}, {"code": "ARAB321", "name": "فقه اللغة", "desc": "", "n": 1, "t": {"quizzes": 1}, "titles": ["اختبار تفاعلي في الدروس 1-4"]}, {"code": "ARAB322", "name": "مقرر البلاغة العربية", "desc": "", "n": 3, "t": {"links": 1, "quizzes": 1, "documents": 1}, "titles": ["تدريبات على المجاز المرسل", "اختبار تفاعلي في الكناية", "الأغراض البلاغية للأمر والنهي"]}, {"code": "ARAB323", "name": "مقرر الأدب العماني", "desc": "", "n": 11, "t": {"documents": 2, "resources": 2, "quizzes": 4, "videos": 3}, "titles": ["نص حديث خنافر", "تحليل نص حديث خنافر", "اختبار تفاعلي في الدرس الأول (مخطط عام في الأدب العماني)", "اختبار تفاعلي في الدرس الثاني (مصادر الأدب العماني)", "محاكاة لاختبار المنتصف", "اختبار تفاعلي في الدرس الثالث (الأدب العماني القديم)"]}, {"code": "ARAB417", "name": "مقرر النقد الحديث", "desc": "", "n": 16, "t": {"links": 1, "resources": 7, "quizzes": 4, "cards": 4}, "titles": ["معرض المنهج التاريخي في النقد الحديث", "المحاضرة الأولى في النقد الحديث - د. أسماء شنقار", "المحاضرة الثانية في النقد الحديث - د. أسماء شنقار", "خريطة ذهنية للنقد الأدبي عند سيد قطب", "ملخص الدرس الأول: النقد الأدبي الحديث", "اختبار في الدرس الأول: النقد الأدبي الحديث"]}, {"code": "ARAB418", "name": "مقرر موسيقا الشعر", "desc": "", "n": 3, "t": {"documents": 1, "resources": 2}, "titles": ["ملخص أسس الكتابة العروضية", "المحاضرة الأولى من موسيقا الشعر - د. حسام أيوب", "التفعيلات الشعرية (1)"]}, {"code": "ARAB419", "name": "مقرر أدب الطفل", "desc": "", "n": 10, "t": {"resources": 6, "quizzes": 2, "cards": 2}, "titles": ["تحليل نص الجدول الحنون", "المحاضرة التمهيدية في أدب الطفل - د. محمود الرواحي", "ملخص الدرس الأول: نشأة أدب الطفل وتطوره وأهميته", "أسئلة الدرس الأول - د. محمود الرواحي", "اختبار في الدرس الأول", "بطاقات في الدرس الأول"]}, {"code": "EDUC214", "name": "مقرر القياس والتقويم", "desc": "", "n": 6, "t": {"quizzes": 6}, "titles": ["اختبار تفاعلي في الفصل الأول", "اختبار تفاعلي في الفصل الثاني", "اختبار في الفصل الثالث", "اختبار تفاعلي في الفصل الرابع", "اختبار تفاعلي في الفصل الخامس", "اختبار تفاعلي في الفصل السادس"]}, {"code": "EDUC221", "name": "مقرر تكنولوجيا التعليم والتعلم", "desc": "", "n": 4, "t": {"quizzes": 4}, "titles": ["اختبار تفاعلي في الوحدة الأولى", "اختبار تفاعلي في الوحدة الثانية", "اختبار تفاعلي في الوحدة الثالثة", "اختبار تفاعلي في المشاع الإبداعي"]}, {"code": "EDUC310", "name": "نظام التعليم في عمان ودول الخليج العربي", "desc": "", "n": 10, "t": {"resources": 1, "links": 1, "quizzes": 8}, "titles": ["الدروس المحذوفة من الاختبار النهائي صيف 2026", "الهيكل التنظيمي لوزارة التعليم", "اختبار تفاعلي في الوحدتين الأولى والثانية", "اختبار تفاعلي في الوحدة الثالثة", "اختبار تفاعلي في الوحدة الرابعة", "اختبار تفاعلي في الوحدة الخامسة"]}, {"code": "EDUC317", "name": "الإدارة الصفية والمدرسية", "desc": "", "n": 5, "t": {"quizzes": 5}, "titles": ["اختبار تفاعلي في الوحدة الأولى", "اختبار تفاعلي في الوحدة الثانية", "اختبار تفاعلي في الوحدة الثالثة", "اختبار تفاعلي في الوحدة الرابعة", "اختبار تفاعلي في الوحدة السابعة"]}, {"code": "EDUC419", "name": "مقرر التطبيقات العملية", "desc": "", "n": 1, "t": {"resources": 1}, "titles": ["المحاضرة الأولى من التطبيقات العملية"]}, {"code": "EDUC431", "name": "مقرر مناهج اللغة العربية", "desc": "", "n": 12, "t": {"cards": 1, "documents": 2, "quizzes": 9}, "titles": ["بطاقات في أنشطة التعلم والتقويم (الفصل الخامس)", "مقارنة بين التدريس والتعليم والتقويم", "ملخص لأول أربع شباتر (فصول)", "اختبار تفاعلي في أنشطة التعلم والتقويم (الفصل الخامس)", "اختبار تفاعلي في الأساس المعرفي (الفصل السابع)", "اختبار تفاعلي في الأسس النفسية والاجتماعية (الفصل الثامن)"]}, {"code": "EDUC432", "name": "طرق تدريس اللغة العربية", "desc": "ملاحظة: معظم المحتويات في هذه الصفحة من إعداد \"ابن فارس\"، خدمة الذكاء الاصطناعي من روافد.", "n": 16, "t": {"quizzes": 5, "cards": 5, "resources": 6}, "titles": ["اختبار تطبيقي: خصائص اللغة العربية ووظائفها وفنونها", "اختبار تطبيقي: تحديات تعلم اللغة العربية وكفايات مواجهتها", "اختبار تطبيقي: مهارة الاستماع وطرائق تدريسها", "اختبار تطبيقي: مهارة التحدث وطرائق تدريسها", "اختبار تطبيقي: طرق تدريس القراءة", "بطاقات مراجعة: خصائص اللغة العربية ووظائفها وفنونها"]}, {"code": "F1", "name": "المقررات التأسيسية باللغة العربية", "desc": "هذه الصفحة مخصصة لمقررات السنة التأسيسية لطلبة جامعة الشرقية، وتشمل مقررات: الرياضيات الأساسية والرياضيات التطبيقية وتقنية المعلومات.", "n": 5, "t": {"documents": 4, "links": 1}, "titles": ["اختبار الرياضيات الأساسية لتحديد لمستوى", "ملزمة الرياضيات الأساسية", "ملزمة الرياضيات التطبيقية", "طريقة تفعيل برنامج المودل والبريد الإلكتروني لطلبة جامعة الشرقية", "مجلد لاختبارات تحديد المستوى"]}, {"code": "ISLM101", "name": "مقرر الحضارة الإسلامية", "desc": "", "n": 5, "t": {"documents": 5}, "titles": ["الحضارة - ملخص الفصل 1", "الحضارة - ملخص الفصل 2", "الحضارة - ملخص الفصول 3،4،5،6", "ملخص الفصل الأول", "ملخص الفصل الثاني"]}, {"code": "PHIL101A", "name": "مقرر الفلسفة", "desc": "", "n": 7, "t": {"documents": 7}, "titles": ["الفلسفة - اختبار المنتصف 2020/2021 عن بُعد", "ملخص - الفلسفة وعلم المنطق 1", "ملخص الدرسين الأول والثاني", "ملخص الدرس الخامس: نماذج لمجالات الفلسفة", "عرض بوربوينت - الفلسفة الدرس الثالث", "عرض بوربوينت - الفلسفة الدرس الرابع"]}, {"code": "R1", "name": "خطط تخصصات اللغة العربية", "desc": "في هذه الصفحة ستجد أبرز المحتويات التي تعني كل طلبة اللغة العربية بجامعة الشرقية.", "n": 3, "t": {"documents": 3}, "titles": ["خطة بكالوريوس التربية في اللغة العربية (128 ساعة معتمدة)", "خطة بكالوريوس الآداب في اللغة العربية (123 ساعة معتمدة)", "تقويم العام الأكاديمي 2026/2027 لجامعة الشرقية"]}, {"code": "SOCI101A", "name": "مقرر علم الاجتماع", "desc": "", "n": 1, "t": {"quizzes": 1}, "titles": ["اختبار تفاعلي عام في علم الاجتماع"]}];
+
+const LEVELS = [
+  {id:"first", title:"المستوى الأول", test:c => /1\d\d[A-Z]?$/.test(c) || /^(F1|R1)$/.test(c)},
+  {id:"second", title:"المستوى الثاني", test:c => /2\d\d[A-Z]?$/.test(c)},
+  {id:"third", title:"المستوى الثالث", test:c => /3\d\d[A-Z]?$/.test(c)},
+  {id:"fourth", title:"المستوى الرابع", test:c => /4\d\d[A-Z]?$/.test(c)},
+];
+
+const TYPE_LABEL = {documents:"وثيقة", quizzes:"اختبار", resources:"ملخص ومورد", cards:"بطاقة مراجعة", videos:"فيديو", links:"رابط"};
+const TYPE_ORDER = ["documents","resources","quizzes","cards","videos","links"];
+const COLORS = ["#8a2f2c","#8a6a2f","#2f4f6b","#4a5a34","#6b4630","#3b3f46","#6b2f52","#2f5a4c","#63552c","#3d3f75"];
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const arNum = n => n.toLocaleString('ar-EG');
+const shortName = s => s.replace(/^مقرر\s*/, '').trim() || s;
+const trackOf = c => c.startsWith('EDUC') ? 'educ' : 'arabic';
+
+const shelvesEl = document.getElementById('shelves');
+const booksByCode = new Map();
+const shelfSections = [];
+let query = '';
+let chipFilter = 'all';
+
+function build(){
+  const groups = LEVELS.map(l => ({...l, books: LIB.filter(b => l.test(b.code))}));
+  groups.forEach((g, gi) => {
+    if (!g.books.length) return;
+    const sec = document.createElement('section');
+    sec.className = 'shelf';
+    sec.dataset.level = g.id;
+    sec.innerHTML = `<div class="shelf-head"><h2>${g.title}</h2><span></span></div>`;
+    const pile = document.createElement('div');
+    pile.className = 'pile';
+
+    g.books.forEach((b) => {
+      const h = Math.round(34 + Math.min(b.n, 20) * 1.1);
+      const w = Math.round(Math.max(250, Math.min(560, 210 + b.n * 20)));
+      const el = document.createElement('button');
+      el.className = 'book';
+      el.type = 'button';
+      el.dataset.code = b.code;
+      el.dataset.track = trackOf(b.code);
+      el.style.setProperty('--h', h + 'px');
+      el.style.setProperty('--w', w + 'px');
+      el.style.setProperty('--c', COLORS[(gi * 3 + booksByCode.size) % COLORS.length]);
+      el.style.setProperty('--dx', ((booksByCode.size * 7) % 16) + 'px');
+      el.setAttribute('aria-label', `${b.name} — ${arNum(b.n)} مادة`);
+      el.innerHTML = `<span class="book-title">${shortName(b.name)}</span><span class="book-code">${b.code}</span>`;
+      el.addEventListener('click', () => openBook(b.code));
+      pile.appendChild(el);
+      booksByCode.set(b.code, {el, data:b, sec});
+    });
+
+    pile.addEventListener('pointermove', (e) => lean(pile, e.clientY));
+    pile.addEventListener('pointerleave', () => lean(pile, null));
+
+    sec.appendChild(pile);
+    const plank = document.createElement('div'); plank.className = 'plank';
+    sec.appendChild(plank);
+    shelvesEl.appendChild(sec);
+    shelfSections.push({sec, pile, books: g.books});
+  });
+
+  const total = LIB.reduce((s, b) => s + b.n, 0);
+  const docs = LIB.reduce((s, b) => s + (b.t.documents || 0), 0);
+  document.getElementById('lede').innerHTML =
+    `<b>${arNum(LIB.length)}</b> مقررًا و<b>${arNum(total)}</b> مادة على الرفوف: ${arNum(docs)} وثيقة ومحاضرة، وملخصات واختبارات وبطاقات مراجعة.`;
+  applyFilters();
+}
+
+/* ---------- ميلان الكتب مع مرور المؤشر ---------- */
+function lean(pile, y){
+  if (reduced.matches || y === null){ pile.querySelectorAll('.book').forEach(s => s.style.setProperty('--l', 0)); return; }
+  pile.querySelectorAll('.book:not(.is-hidden)').forEach(s => {
+    const r = s.getBoundingClientRect();
+    const d = Math.abs(y - (r.top + r.height / 2));
+    const l = Math.max(0, 1 - d / 110);
+    s.style.setProperty('--l', (l * l).toFixed(3));
+  });
+}
+
+/* ---------- البحث والتصفية ---------- */
+const norm = s => (s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ًٌٍَُِّْـ]/g, '');
+
+function matches(b){
+  if (chipFilter !== 'all' && trackOf(b.code) !== chipFilter) return false;
+  if (!query.trim()) return true;
+  const q = norm(query);
+  return norm(b.name).includes(q) || norm(b.code).includes(q) || (b.titles || []).some(t => norm(t).includes(q));
+}
+
+function applyFilters(){
+  let shownTotal = 0;
+  shelfSections.forEach(({sec, books}) => {
+    let shown = 0;
+    books.forEach(b => {
+      const el = booksByCode.get(b.code).el;
+      const ok = matches(b);
+      el.classList.toggle('is-hidden', !ok);
+      if (ok) shown++;
+    });
+    shownTotal += shown;
+    sec.style.display = shown ? '' : 'none';
+    sec.querySelector('.shelf-head span').textContent = `${arNum(shown)} مقررًا`;
+  });
+
+  const hint = document.getElementById('hint');
+  if (query.trim()){
+    hint.innerHTML = shownTotal
+      ? `عثرنا على <b style="color:#fff">${arNum(shownTotal)}</b> مقررًا يطابق «${escapeHtml(query.trim())}».`
+      : `لا مقرر يطابق «${escapeHtml(query.trim())}».`;
+  } else {
+    hint.textContent = 'اكتب اسم مقرر أو رمزه، أو تصفَّح الرفوف أدناه.';
+  }
+  document.getElementById('empty').classList.toggle('is-on', shownTotal === 0);
+  document.getElementById('q-clear').classList.toggle('is-on', !!query);
+}
+
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const qInput = document.getElementById('q');
+qInput.addEventListener('input', () => { query = qInput.value; applyFilters(); });
+document.getElementById('q-clear').addEventListener('click', () => { qInput.value = ''; query = ''; applyFilters(); qInput.focus(); });
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    chipFilter = chip.dataset.filter;
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+    applyFilters();
+  });
+});
+
+/* ---------- فتح الكتاب ---------- */
+const reader = document.getElementById('reader');
+let lastOpened = null;
+
+function openBook(code){
+  const b = LIB.find(x => x.code === code);
+  if (!b) return;
+  lastOpened = booksByCode.get(code).el;
+  document.getElementById('reader-code').textContent = b.code;
+  document.getElementById('reader-title').textContent = b.name;
+  document.getElementById('reader-desc').textContent = b.desc || 'مقرر من مقررات اللغة العربية وآدابها.';
+  document.getElementById('reader-stats').innerHTML = TYPE_ORDER.filter(t => b.t[t]).map(t =>
+    `<div class="stat"><span>${TYPE_LABEL[t] || t}</span><b>${arNum(b.t[t])}</b></div>`).join('');
+  document.getElementById('reader-list').innerHTML = (b.titles || []).map(t => `<li>${t}</li>`).join('') ||
+    '<li>لم تُضف مواد هذا المقرر بعد.</li>';
+  document.getElementById('reader-note').textContent = (b.titles || []).length < b.n
+    ? `و${arNum(b.n - (b.titles || []).length)} مادة أخرى داخل المقرر.`
+    : 'جميع مواد المقرر ظاهرة في القائمة.';
+  document.getElementById('reader-cta').href = `../course/${encodeURIComponent(b.code)}/`;
+  booksByCode.forEach(({el}) => el.removeAttribute('aria-current'));
+  booksByCode.get(code).el.setAttribute('aria-current','true');
+  reader.showModal();
+  reader.scrollTop = 0;
+}
+
+document.getElementById('reader-close').addEventListener('click', () => reader.close());
+reader.addEventListener('click', (e) => { if (e.target === reader) reader.close(); });
+reader.addEventListener('close', () => { if (lastOpened) lastOpened.focus({preventScroll:true}); });
+
+build();
+
+/* ---------- كاش الخطوط والشعار عبر عامل الخدمة في الموقع ---------- */
+if ('serviceWorker' in navigator){
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
