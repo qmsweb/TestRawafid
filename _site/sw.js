@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'rawafid-static-v4';
+const STATIC_CACHE = 'rawafid-static-v5';
 
 const STATIC_ASSETS = [
   '/fonts/fonts.css',
